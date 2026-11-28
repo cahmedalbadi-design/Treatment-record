@@ -2543,6 +2543,8 @@ async function ua_tkSave(v){
     <label><input type="checkbox" class="ua_vbSrc" value="update"> تحديث النظام</label>
   </div>
   <textarea id="ua_vbWelcome" placeholder="نص الترحيب — اتركه فارغاً للنص الافتراضي.&#10;{name} = اسم المستخدم، {clinic} = العيادة. تعابير: [happy] [wink] [love] [surprised] — حركات: [wave] [nod] [dance]&#10;مثال: [wave] [happy] صباح الخير يا {name}! بالتوفيق في عيادة {clinic}."></textarea>
+  <textarea id="ua_vbLex" style="min-height:110px;direction:rtl" placeholder="تصحيح النطق: سطر لكل كلمة بالشكل&#10;الكلمة = نطقها بالتشكيل&#10;مثال: أقدمها = أَقْدَمُها"></textarea>
+  <div style="font-size:11px;color:#858585;margin-top:-4px">📖 قاموس النطق: يُطبَّق على الصوت فقط والفقاعة تبقى كما هي. أضف أي كلمة يخطئ الروبوت في نطقها مع تشكيلها الصحيح.</div>
   <div class="btns">
     <button class="update" onclick="ua_vbTest()">▶️ تجربة</button>
     <button class="save" onclick="ua_vbSave()">💾 حفظ لجميع المستخدمين</button>
@@ -2568,6 +2570,8 @@ async function ua_vbLoad() {
   document.getElementById('ua_vbTts').value     = s.ttsVoice || 'ar-OM-AbdullahNeural';
   document.getElementById('ua_vbSize').value    = s.size || 'm';
   document.getElementById('ua_vbWelcome').value = s.welcomeText || '';
+  document.getElementById('ua_vbLex').value = (typeof s.lexicon === 'string') ? s.lexicon
+    : ((window.VetBot && VetBot.settings().def.lexicon) || '');
   document.querySelectorAll('.ua_vbSrc').forEach(function (c) { c.checked = src[c.value] !== false; });
 }
 function ua_vbRead() {
@@ -2582,6 +2586,7 @@ function ua_vbRead() {
     ttsVoice: document.getElementById('ua_vbTts').value,
     size:    document.getElementById('ua_vbSize').value,
     welcomeText: document.getElementById('ua_vbWelcome').value.trim(),
+    lexicon: document.getElementById('ua_vbLex').value.trim(),
     sources: src
   };
 }
@@ -13732,7 +13737,7 @@ function foCheckOverdueSamples() {
       VetBot.whenReady(function () {
         VetBot.say('[surprised] تنبيه! لديك ' +
           VetBot.num(overdue.length, 'عينة واحدة', 'عينتان', 'عينات', 'عينة') +
-          ' تجاوزت 7 أيام بدون نتيجة. [point] أقدمها العينة رقم ' + (o0.caseNumberrt || '') + ' منذ ' +
+          ' تجاوزت 7 أيام بدون نتيجة. [point] أقدمها العينة رقم ' + (o0.caseNumberrt || '') + '، أرسلت منذ ' +
           VetBot.num(o0._diffDays, 'يوم واحد', 'يومين', 'أيام', 'يوماً') + '.',
           { title: '🧪 عينات متأخرة',
             actions: [{ label: '📋 عرض العينات', value: 'show', primary: true },
@@ -19649,6 +19654,15 @@ document.addEventListener('visibilitychange',function(){
   var CFG = g.VETBOT_CONFIG || {};
   var DEF = { enabled: true, voice: true, rate: 1, pitch: 1.15, side: "right", size: "m", welcomeText: "",
               ttsVoice: "ar-OM-AbdullahNeural",   /* "device" = صوت المتصفح فقط */
+              /* قاموس النطق: "الكلمة = نطقها بالتشكيل" سطراً لكل كلمة (للصوت فقط، الفقاعة بلا تغيير) */
+              lexicon: [
+                "أقدمها = أَقْدَمُها", "عينة = عَيِّنَة", "عينات = عَيِّنات", "العينة = العَيِّنَة",
+                "العينات = العَيِّنات", "عينتان = عَيِّنَتان", "المربين = المُرَبِّين", "مربي = مُرَبِّي",
+                "التحصين = التَّحْصِين", "بيطرية = بَيْطَرِيَّة", "البيطرية = البَيْطَرِيَّة",
+                "الاطلاع = الاطِّلاع", "مكتملة = مُكْتَمِلَة", "مكتملتين = مُكْتَمِلَتَيْن",
+                "أكملها = أَكْمِلْها", "تحتسب = تُحْتَسَب", "حيازة = حِيازَة", "الحيازة = الحِيازَة",
+                "تجاوزت = تَجاوَزَت", "أرسلت = أُرْسِلَت"
+              ].join("\n"),
               sources: { welcome: true, ann: true, incomplete: true, overdue: true, update: true } };
   function cfg(k) { return CFG[k] !== undefined && CFG[k] !== null ? CFG[k] : DEF[k]; }
   var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js";
@@ -19764,8 +19778,28 @@ document.addEventListener('visibilitychange',function(){
   }
 
   /* ── الصوت السحابي: Azure عبر Supabase Edge Function "vetbot-tts" ── */
+  /* قاموس النطق → قائمة [تعبير، بديل] (يُبنى مرة واحدة لكل نسخة من الإعداد) */
+  var lexSrc = null, lexList = [];
+  function lexicon() {
+    var src = String(cfg("lexicon") || "");
+    if (src === lexSrc) return lexList;
+    lexSrc = src;
+    lexList = src.split(/\n+/).map(function (line) {
+      var i = line.indexOf("=");
+      if (i < 1) return null;
+      var w = line.slice(0, i).trim(), r = line.slice(i + 1).trim();
+      if (!w || !r) return null;
+      var esc = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      /* كلمة كاملة فقط، ويُسمح قبلها بحرف عطف/جر ملتصق: و ف ب ل ك */
+      try { return [new RegExp("(^|[^\\p{L}\\p{M}]|(?:^|[^\\p{L}\\p{M}])[وفبلك])" + esc + "(?=[^\\p{L}\\p{M}]|$)", "gu"), r]; }
+      catch (e) { return null; }
+    }).filter(Boolean).sort(function (a, b) { return b[0].source.length - a[0].source.length; });
+    return lexList;
+  }
   function cleanSpeech(t) {
-    return String(t || "").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1").replace(/https?:\/\/\S+/g, "رابط");
+    var out = String(t || "").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1").replace(/https?:\/\/\S+/g, "رابط");
+    lexicon().forEach(function (p) { out = out.replace(p[0], function (_, pre) { return pre + p[1]; }); });
+    return out;
   }
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, ms); })]);
