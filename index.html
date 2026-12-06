@@ -20495,5 +20495,59 @@ document.addEventListener('visibilitychange',function(){
   };
 })(window);
 </script>
+  <!-- ═══ 🔊 صوت النقر على الأزرار + زر كتم/تشغيل وتحكم بمستوى الصوت ═══ -->
+<div id="sndCtl" style="position:fixed;bottom:235px;left:12px;z-index:9998;direction:rtl;font-family:Tahoma,Arial">
+  <button type="button" id="sndBtn" data-nosound title="الصوت" style="width:44px;height:44px;border-radius:50%;border:none;background:#2c3e50;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">🔊</button>
+  <div id="sndPanel" style="display:none;position:absolute;bottom:0;left:52px;background:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 2px 12px rgba(0,0,0,.25);white-space:nowrap">
+    <button type="button" id="sndMute" data-nosound style="border:none;background:#eee;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px">🔇 كتم</button>
+    <input type="range" id="sndVol" min="0" max="100" style="vertical-align:middle;width:110px">
+    <span id="sndVal" style="font-size:12px;color:#555">50%</span>
+  </div>
+</div>
+<script>
+(function () {
+  var vol = 50, muted = false, ctx = null;
+  try { vol = +(localStorage.getItem('sndVol') || 50); muted = localStorage.getItem('sndMuted') === '1'; } catch (e) {}
+  var btn = document.getElementById('sndBtn'), panel = document.getElementById('sndPanel'),
+      muteBtn = document.getElementById('sndMute'), range = document.getElementById('sndVol'),
+      val = document.getElementById('sndVal');
+  function save() { try { localStorage.setItem('sndVol', vol); localStorage.setItem('sndMuted', muted ? '1' : '0'); } catch (e) {} }
+  function ui() {
+    btn.textContent = (muted || vol == 0) ? '🔇' : '🔊';
+    muteBtn.textContent = muted ? '🔊 تشغيل' : '🔇 كتم';
+    range.value = vol; val.textContent = vol + '%';
+  }
+  function click() {
+    if (muted || vol == 0) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(900, t);
+      o.frequency.exponentialRampToValueAtTime(500, t + 0.06);
+      g.gain.setValueAtTime(0.4 * vol / 100, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.09);
+    } catch (e) {}
+  }
+  window.playClickSound = click;
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('button, [role="button"], .btn, input[type="button"], input[type="submit"], input[type="reset"]');
+    if (el && !el.disabled && !el.hasAttribute('data-nosound')) click();
+  }, true);
+  btn.onclick = function (e) { e.stopPropagation(); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+  panel.onclick = function (e) { e.stopPropagation(); };
+  document.addEventListener('click', function () { panel.style.display = 'none'; });
+  muteBtn.onclick = function () { muted = !muted; save(); ui(); if (!muted) click(); };
+  range.oninput = function () { vol = +range.value; if (vol > 0) muted = false; save(); ui(); };
+  range.onchange = click;
+  var st = document.createElement('style');
+  st.textContent = '@media print{#sndCtl{display:none!important}}';
+  document.head.appendChild(st);
+  ui();
+})();
+</script>
 </body>
 </html>
