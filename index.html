@@ -19606,11 +19606,10 @@ document.addEventListener('visibilitychange',function(){
   if (window._isLoggedIn) btn.style.display = 'block';
 })();
 </script>
-  
 <script>
-/* إخفاء الأيقونات على الهاتف والكمبيوتر وإظهارها بزر ⋮ */
+/* إظهار الأيقونات تلقائياً وإخفاؤها بزر ⋮ */
 (function () {
-  var H = 'body:not(.fab-show) ';
+  var H = 'body.fab-hidden ';
   var s = document.createElement('style');
 
   s.textContent =
@@ -19654,15 +19653,12 @@ document.addEventListener('visibilitychange',function(){
   b.textContent = '⋮';
 
   b.onclick = function () {
-    b.textContent =
-      document.body.classList.toggle('fab-show') ? '✕' : '⋮';
+    document.body.classList.toggle('fab-hidden');
   };
 
   document.body.appendChild(b);
 })();
-
 </script>
-
 <!-- توحيد المسافات بين الأيقونات العائمة -->
 <style>
 #fabToggle {
