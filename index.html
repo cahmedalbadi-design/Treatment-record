@@ -19643,7 +19643,9 @@ document.addEventListener('visibilitychange',function(){
       'visibility:hidden !important;' +
       'transform:scale(.5) !important;' +
       'pointer-events:none !important;' +
-    '}';
+    '}' +
+
+    '@media print{html body #fabToggle{display:none !important;}}';
 
   document.head.appendChild(s);
 
