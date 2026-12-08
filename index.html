@@ -2,6 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: blob: https://dlivsidtmmtvrqhtxmlu.supabase.co https://drive.google.com https://*.googleusercontent.com;
+  connect-src 'self' https://dlivsidtmmtvrqhtxmlu.supabase.co wss://dlivsidtmmtvrqhtxmlu.supabase.co https://drive.google.com https://*.googleusercontent.com;
+  media-src 'self' blob: data:;
+  font-src 'self' data:;
+  worker-src 'self' blob:;
+  manifest-src 'self';
+  object-src 'none';
+  base-uri 'self';
+  form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Favicon -->
 <link rel="icon" type="image/svg+xml"
@@ -12489,7 +12502,9 @@ async function rptCamp_printImage(btn) {
   try {
     if (!window.htmlToImage) await new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+           s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+      s.integrity = 'sha384-UbfRVKN3/elS1r7JcK2FhmPP+KlJ4CvYwbyYD7tH+uTkbT9bNJr9eJeQ0FoFbAgz';
+      s.crossOrigin = 'anonymous';
       s.onload = ok;
       s.onerror = function () { no(new Error('تعذّر تحميل مكتبة الصورة')); };
       document.head.appendChild(s);
@@ -12803,6 +12818,8 @@ async function rpt_exportXlsx(id) {
       await new Promise(function (res, rej) {
         var s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
+        s.crossOrigin = 'anonymous';
         s.onload = res;
         s.onerror = function () { rej(new Error('تعذّر تحميل مكتبة Excel — تحقق من الإنترنت')); };
         document.head.appendChild(s);
@@ -19738,6 +19755,8 @@ document.addEventListener('visibilitychange',function(){
     threeP = new Promise(function (res, rej) {
       var s = document.createElement("script");
       s.src = THREE_URL;
+      s.integrity = 'sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R';
+      s.crossOrigin = 'anonymous';
       s.onload = function () { res(g.THREE); };
       s.onerror = function () { threeP = null; rej(new Error("three.js")); };
       document.head.appendChild(s);
