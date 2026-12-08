@@ -3299,6 +3299,8 @@ function annBadge(n) {
       'color:#fff;border-radius:12px;min-width:22px;height:22px;font-size:12px;line-height:22px;display:none"></span>';
     document.body.appendChild(b);
   }
+    window._annSrv = n;
+  n += annLocal().filter(function (x) { return !x.read; }).length;
   var c = document.getElementById('annCount');
   c.textContent = n > 99 ? '99+' : n;
   c.style.display = n ? 'block' : 'none';
@@ -3307,37 +3309,54 @@ async function annInbox() {
   var m = document.createElement('div');
   m.className = 'custom-modal'; m.style.zIndex = '100001';
   m.innerHTML = '<div class="modal-box" style="max-width:520px;text-align:right"><h3>📥 صندوق الوارد</h3>' +
+    '<div id="annTabs" style="display:flex;gap:6px;margin-bottom:8px"></div>' +
     '<div id="annList" style="max-height:60vh;overflow:auto">⏳ جاري التحميل...</div>' +
     '<div class="modal-buttons" style="margin-top:12px"><button class="cancel-btn">إغلاق</button></div></div>';
   document.body.appendChild(m);
   m.querySelector('.cancel-btn').onclick = function () { m.remove(); };
   m.onclick = function (e) { if (e.target === m) m.remove(); };
-  var box = m.querySelector('#annList'), list;
-  try { list = await annFetch(); } catch (e) { box.textContent = '❌ ' + (e.message || e); return; }
+  var box = m.querySelector('#annList'), tabs = m.querySelector('#annTabs'), list, tab = 'alert';
+  var T = { alert: '⚠️ التنبيهات', mgr: '📢 رسائل المدير', sys: '⚙️ إشعارات النظام' };
+  try {
+    list = (await annFetch()).map(function (a) { a.cat = 'mgr'; a.t = +new Date(a.show_from); return a; });
+  } catch (e) { box.textContent = '❌ ' + (e.message || e); return; }
+  list = list.concat(annLocal()).sort(function (a, b) { return b.t - a.t; });
+  function srvUnread() { return list.filter(function (x) { return !x.local && !x.read; }).length; }
   function show() {
-    box.innerHTML = list.length ? list.map(function (a, i) {
-      return '<div data-i="' + i + '" style="cursor:pointer;padding:9px 10px;border-bottom:1px solid #eee;' +
+    tabs.innerHTML = Object.keys(T).map(function (k) {
+      var n = list.filter(function (x) { return x.cat === k && !x.read; }).length, on = k === tab;
+      return '<button type="button" data-t="' + k + '" style="flex:1;padding:7px 4px;border-radius:8px;' +
+        (on ? 'background:#004e66;color:#fff' : 'background:#e8f4f8;color:#004e66') + '">' +
+        T[k] + (n ? ' (' + n + ')' : '') + '</button>';
+    }).join('');
+    var v = list.filter(function (x) { return x.cat === tab; });
+    box.innerHTML = v.length ? v.map(function (a) {
+      return '<div data-i="' + list.indexOf(a) + '" style="cursor:pointer;padding:9px 10px;border-bottom:1px solid #eee;' +
         (a.read ? 'color:#777' : 'font-weight:bold;background:#f0fbff') + '">' + (a.read ? '' : '🔵 ') +
         escHtml(a.title) + '<div style="font-size:11px;color:#999;font-weight:normal">' +
-        new Date(a.show_from).toLocaleString('ar-OM') + '</div></div>';
+        new Date(a.t).toLocaleString('ar-OM') + '</div></div>';
     }).join('') : '<p style="text-align:center;color:#888">لا توجد رسائل</p>';
   }
+  tabs.onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; show(); } };
   box.onclick = function (e) {
     var d = e.target.closest('[data-i]');
     if (!d) return;
     var a = list[+d.dataset.i];
     box.innerHTML = '<h4 style="color:#004e66;margin-bottom:8px">' + escHtml(a.title) + '</h4>' +
-   '<p style="white-space:pre-line;line-height:1.9;text-align:right">' + annLinkify(a.body) + '</p>' +
+      '<p style="white-space:pre-line;line-height:1.9;text-align:right">' + annLinkify(a.body) + '</p>' +
       '<button class="update" id="annBack">⬅️ رجوع للقائمة</button>';
     box.querySelector('#annBack').onclick = function (ev) { ev.stopPropagation(); show(); };
     if (!a.read) {
       a.read = true;
-      annRead(a.id).then(function () { annBadge(list.filter(function (x) { return !x.read; }).length); });
+      if (a.local) {
+        var all = annLocal();
+        all.forEach(function (x) { if (x.id === a.id) x.read = true; });
+        annSave(all); annBadge(srvUnread());
+      } else annRead(a.id).then(function () { annBadge(srvUnread()); });
     }
   };
   show();
 }
-
 /* نص الرسالة الآمن مع روابط قابلة للنقر: [نص](رابط) أو رابط مباشر */
 function annLinkify(s) {
   var A = function (url, label) {
@@ -3348,6 +3367,38 @@ function annLinkify(s) {
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)<]+)\)/g, function (_, t, u) { return A(u, t); })
     .replace(/(^|[^"'>])(https?:\/\/[^\s<]+)/g, function (_, p, u) { return p + A(u, u); });
 }
+
+  /* ── سجل محلي للتنبيهات وإشعارات النظام (لصندوق الوارد) ── */
+function annKey() { return 'annLog_' + (window._currentUser || ''); }
+function annLocal() { try { return JSON.parse(localStorage.getItem(annKey()) || '[]'); } catch (e) { return []; } }
+function annSave(a) { try { localStorage.setItem(annKey(), JSON.stringify(a.slice(0, 100))); } catch (e) {} }
+function annLog(cat, title, body) {
+  var a = annLocal(), now = Date.now();
+  if (a.some(function (x) { return x.title === title && x.body === (body || '') && now - x.t < 600000; })) return;
+  a.unshift({ id: 'L' + now, local: 1, cat: cat, title: title, body: body || '', t: now, read: false });
+  annSave(a);
+  annBadge(window._annSrv || 0);
+}
+/* التقاط التنبيهات الأربعة من sendAlert */
+(function (o) {
+  window.sendAlert = function (t) {
+    var s = String(t || ''), h = s.split('\n')[0];
+    if (/غير مكتملة|عينات تجاوزت|الحد الشهري|إدخال متسارع/.test(h)) annLog('alert', h, s.split('\n').slice(1).join('\n'));
+    return o.apply(this, arguments);
+  };
+})(window.sendAlert);
+/* التقاط إشعارات النظام من showToast */
+(function (o) {
+  window.showToast = function (m) {
+    if (/الروبوت غير محمَّل|صوت المتصفح|لا يوجد صوت عربي/.test(String(m))) annLog('sys', String(m));
+    return o.apply(this, arguments);
+  };
+})(window.showToast);
+/* إشعارات Push القادمة من sw.js */
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type === 'push') annLog(d.title === 'تنبيه النظام' ? 'alert' : 'mgr', d.title || '🔔 إشعار', d.body);
+});
 
 var _annNext = 0;
 async function annCheck() {
@@ -18518,6 +18569,7 @@ function route(name, routes, soft) {
       'border-radius:6px;padding:7px 18px;font-weight:bold;cursor:pointer;font-family:inherit;">' +
       '🔄 تحديث الآن</button>';
     document.body.appendChild(b);
+    if (window.annLog) annLog('sys', '🆕 تحديث جديد للنظام متاح', 'احفظ عملك الحالي ثم اضغط تحديث الآن');
     if (window.VetBot && VetBot.use('update')) {
       VetBot.say('[happy] يوجد تحديث جديد للنظام! [point] احفظ عملك الحالي ثم اضغط تحديث الآن.',
         { title: '🆕 تحديث النظام',
