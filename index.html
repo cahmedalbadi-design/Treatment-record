@@ -6851,7 +6851,7 @@ document.getElementById("tr_incompleteCountBadge").addEventListener("click", asy
     </tr></thead><tbody>`;
 
   cases.forEach(c => {
-    html += `<tr style="cursor:pointer" onclick="trSelectIncompleteCase('${c.caseNumber}')">
+    html += `<tr style="cursor:pointer" data-case="${escHtml(c.caseNumber)}" onclick="trSelectIncompleteCase(this.dataset.case)">
        <td><strong style="color:#00b8d9">${escHtml(c.caseNumber)}</strong></td>
       <td>${escHtml(c.name)}</td>
       <td>${escHtml(c.phone)}</td>
@@ -7784,7 +7784,7 @@ async function bd_fetchAll() {
     var headers = ["رقم الهاتف","الاسم","رقم الحيازة","المنطقة","الرقم المدني","الملاحظات","تاريخ الحيازة","مدخل البيانات"];
     theader.innerHTML = "<tr>" + headers.map(function(h){ return "<th style='border:1px solid #00b8d9;padding:6px 4px;background:#00b8d9;color:#fff;font-size:12px;'>"+h+"</th>"; }).join("") + "</tr>";
     tbody.innerHTML = res.data.map(function(b){
-      return "<tr style='cursor:pointer' onclick=\"document.getElementById('bd_phoneInput').value='"+b.phone+"';bd_loadCaseData('"+b.phone+"');document.getElementById('bd_searchResultsContainer').style.display='none';\">" +
+      return "<tr style='cursor:pointer' data-phone=\""+escHtml(b.phone)+"\" onclick=\"document.getElementById('bd_phoneInput').value=this.dataset.phone;bd_loadCaseData(this.dataset.phone);document.getElementById('bd_searchResultsContainer').style.display='none';\">" +
         ["phone","name","possession","region","civil","notes","financialDate","dataEntry"].map(function(k){
           return "<td style='border:1px solid #ccc;padding:4px;font-size:12px;'>"+escHtml(b[k]||"")+"</td>";
         }).join("") + "</tr>";
@@ -8054,8 +8054,8 @@ function bd_showActivityList(mode) {
   var td = 'border:1px solid #ccc;padding:6px;';
 
   rows.forEach(function(r, i) {
-    var openBtn = '<button onclick="document.getElementById(\'bd_inactiveModal\').remove();' +
-      'document.getElementById(\'bd_phoneInput\').value=\'' + r.phone + '\';bd_loadCaseData(\'' + r.phone + '\');" ' +
+    var openBtn = '<button data-phone="' + escHtml(r.phone) + '" onclick="document.getElementById(\'bd_inactiveModal\').remove();' +
+      'document.getElementById(\'bd_phoneInput\').value=this.dataset.phone;bd_loadCaseData(this.dataset.phone);" ' +
       'style="background:#00b8d9;color:#fff;border:none;border-radius:4px;padding:3px 10px;cursor:pointer;font-family:inherit;font-size:12px;">📂 فتح</button>';
 
     var c    = bd_daysColor(r.days === null ? 9999 : r.days);
@@ -8237,9 +8237,9 @@ function bd_showHoldList(mode) {
       '<td style="' + td + 'text-align:center;">' + bdHold_fmt(r.date) + '</td>' +
       '<td style="' + td + 'text-align:center;font-weight:bold;color:' + conf.color + ';">' + st + '</td>' +
       '<td class="no-exp" style="' + td + 'text-align:center;">' +
-        '<button onclick="document.getElementById(\'bd_holdModal\').remove();' +
-        'document.getElementById(\'bd_phoneInput\').value=\'' + r.phone + '\';' +
-        'bd_loadCaseData(\'' + r.phone + '\');" ' +
+        '<button data-phone="' + escHtml(r.phone) + '" onclick="document.getElementById(\'bd_holdModal\').remove();' +
+        'document.getElementById(\'bd_phoneInput\').value=this.dataset.phone;' +
+        'bd_loadCaseData(this.dataset.phone);" ' +
         'style="background:#00b8d9;color:#fff;border:none;border-radius:4px;padding:3px 10px;cursor:pointer;font-family:inherit;font-size:12px;">📂 فتح</button>' +
       '</td></tr>';
   });
@@ -9005,9 +9005,9 @@ html += '<th rowspan="2" style="background:#4472c4;color:#fff;border:1px solid #
     rows.forEach(function(row, index) {
       var caseNum = row[0];
       var rowBg = (index % 2 !== 0) ? ' background:#f5eeff;' : '';
-      html += '<tr style="'+rowBg+' cursor:pointer;" onclick="vaccSelectCaseFromSearch(\''+caseNum+'\')" title="انقر لتحميل هذه الحالة">';
+      html += '<tr style="'+rowBg+' cursor:pointer;" data-case="'+escHtml(caseNum)+'" onclick="vaccSelectCaseFromSearch(this.dataset.case)" title="انقر لتحميل هذه الحالة">';
       html += '<td style="border:1px solid #ddd;padding:5px;text-align:center;">'+(index+1)+'</td>';
-      html += '<td style="border:1px solid #ddd;padding:5px;text-align:center;cursor:pointer;color:#9b59b6;font-weight:bold;text-decoration:underline;" onclick="vaccSelectCaseFromSearch(\''+caseNum+'\')">'+caseNum+'</td>';
+      html += '<td style="border:1px solid #ddd;padding:5px;text-align:center;cursor:pointer;color:#9b59b6;font-weight:bold;text-decoration:underline;"data-case="'+escHtml(caseNum)+'" onclick="event.stopPropagation();vaccSelectCaseFromSearch(this.dataset.case)">'+escHtml(caseNum)+'</td>';
 colOrder.forEach(function(col){
         var val = (row[col.idx]!==null&&row[col.idx]!==undefined&&row[col.idx]!=='') ? row[col.idx] : '-';
         // تنسيق التاريخ إذا كان بصيغة ISO
