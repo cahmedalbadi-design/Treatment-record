@@ -3403,7 +3403,7 @@ async function annListen() {
   _annCh = true;
   try {
     var sb = await window.SBAuth.client();
-    _annCh = sb.channel('vet-ann')
+        _annCh = sb.channel('vet-ann', { config: { private: true } })
       .on('broadcast', { event: 'new' }, function () { _annNext = 0; setTimeout(annCheck, 1500); })
       .subscribe();
   } catch (e) { _annCh = null; }
@@ -14432,7 +14432,7 @@ function remoteSyncStart() {
       if (!me || !me.wilayat_id) throw new Error("لا توجد عيادة مرتبطة بالمستخدم");
 
       var ch = sb.channel("vet-sync-w" + me.wilayat_id, {
-        config: { broadcast: { self: false } }
+            config: { private: true, broadcast: { self: false } }
       });
 
       ch.on("broadcast", { event: "change" }, function (e) {
@@ -18998,8 +18998,8 @@ setInterval(function(){if(window._isLoggedIn)tickerLoad();},300000);
 document.addEventListener('app:login',async function(){
   if(_tkCh)return;
   try{var sb=await SBAuth.client();
-    _tkCh=sb.channel('vet-ticker')
-      .on('broadcast',{event:'set'},function(e){tickerShow(e.payload&&e.payload.v);})
+    _tkCh=sb.channel('vet-ticker',{config:{private:true}})
+      .on('broadcast',{event:'set'},function(){tickerLoad();})
       .subscribe();}catch(e){}
 });
 document.addEventListener('visibilitychange',function(){
