@@ -19450,7 +19450,7 @@ document.addEventListener('visibilitychange',function(){
       if (!r || r.error) throw new Error((r && r.error) || 'تعذّر الجلب');
       var all = r.data || [];
       var list = all.filter(function (x) { return !x.vaccinated && !x.refused; });
-      var refused = all.filter(function (x) { return x.refused; }).length;
+      var refused = all.filter(function (x) { return x.refused || x.refused2; }).length;
       var head = 'من أصل <b>' + all.length + '</b> طلباً هذا الموسم: <b>' + list.length +
         '</b> لم يُحصَّن بعد، و<b>' + refused + '</b> رفض التحصين';
       if (!list.length) return head;
@@ -19623,22 +19623,30 @@ document.addEventListener('visibilitychange',function(){
     refused: async function () {
       var r = await vr_callApi('getFortificationsData');
       if (!r || r.error) throw new Error((r && r.error) || 'تعذّر الجلب');
-      var list = (r.data || []).filter(function (x) { return x.refused; });
+      /* صف لكل رفض — من رفض الفترتين يظهر مرتين */
+      var list = [], who = 0, n1 = 0, n2 = 0;
+      (r.data || []).forEach(function (x) {
+        if (x.refused || x.refused2) who++;
+        if (x.refused) {
+          n1++;
+          list.push({ x: x, p: 'الأولى', why: (String(x.notes || '').match(/⛔ سبب رفض التحصين:\s*([^\n]*)/) || [])[1] });
+        }
+        if (x.refused2) { n2++; list.push({ x: x, p: 'الثانية', why: x.refused2 }); }
+      });
       if (!list.length) return '✅ لا يوجد رافضون للتحصين هذا الموسم';
       var cnt = {};
-      var rows = list.map(function (x) {
-        var why = (String(x.notes || '').match(/⛔ سبب رفض التحصين:\s*([^\n]*)/) || [])[1];
-        why = (why || '').trim() || 'غير مسجَّل';
+      var rows = list.map(function (o) {
+        var why = (o.why || '').trim() || 'غير مسجَّل';
         cnt[why] = (cnt[why] || 0) + 1;
-        return [x.name, x.phone, x.area, why];
+        return [o.x.name, o.x.phone, o.x.area, o.p, why];
       });
       var sum = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })
         .map(function (k) { return [k, cnt[k]]; });
-      return '<b>' + list.length + '</b> مربٍّ رفض التحصين هذا الموسم' +
+      return '<b>' + who + '</b> مربٍّ رفض التحصين هذا الموسم' +
+        ' — الفترة الأولى: <b>' + n1 + '</b>، الفترة الثانية: <b>' + n2 + '</b>' +
         '<br><b>حسب السبب</b>' + table(['السبب', 'العدد'], sum) +
-        '<br><b>الأسماء</b>' + table(['المربي', 'الهاتف', 'المنطقة', 'سبب الرفض'], rows);
+        '<br><b>الأسماء</b>' + table(['المربي', 'الهاتف', 'المنطقة', 'الفترة', 'سبب الرفض'], rows);
     }
-  };
   /* ── الواجهة ── */
   var st = document.createElement('style');
   st.textContent =
