@@ -9290,7 +9290,8 @@ async function vaccInit() {
   <option value="all">الكل</option>
   <option value="vacc">المحصنون فقط</option>
   <option value="not">غير المحصنين فقط</option>
-  <option value="refused">رفض التحصين فقط</option>
+  <option value="refused">رفض الفترة الأولى فقط</option>
+  <option value="refused2">رفض الفترة الثانية فقط</option>
 </select>
 <div id="vr_vaccineFilterWrap" style="display:none;align-items:center;gap:6px;">
   <label style="font-size:13px;font-weight:bold;color:#006080;">نوع اللقاح:</label>
@@ -9326,7 +9327,8 @@ async function vaccInit() {
       <span class="stat-box stat-total">الإجمالي: <span id="vr_statTotal">0</span></span>
       <span class="stat-box stat-vacc">المحصنون: <span id="vr_statVacc">0</span></span>
       <span class="stat-box stat-not">غير المحصنين: <span id="vr_statNot">0</span></span>
-      <span class="stat-box" style="background:#8e44ad">رفض التحصين: <span id="vr_statRefused">0</span></span>
+      <span class="stat-box" style="background:#8e44ad">رفض الفترة الأولى: <span id="vr_statRefused">0</span></span>
+      <span class="stat-box" style="background:#5b2c6f">رفض الفترة الثانية: <span id="vr_statRefused2">0</span></span>
       <span class="stat-box" style="background:#e67e22">إجمالي الحيوانات: <span id="vr_totalAnimals">0</span></span>
       </div> 
       <div id="vr_searchResultsContainer" style="max-height:70vh; overflow:auto; position:relative;">
@@ -9620,6 +9622,8 @@ function vr_render() {
     }
 } else if (status === "not") {
     rows = rows.filter(function(r) { return !r.vaccinated && !vr_isRefused(r); });
+    } else if (status === "refused2") {
+    rows = rows.filter(function(r) { return !!r.refused2; });
   } else if (status === "refused") {
     rows = rows.filter(function(r) { return vr_isRefused(r); });
   }
@@ -9678,7 +9682,8 @@ if (sortBy === "date") {
  var refused = rows.filter(function(r) { return vr_isRefused(r); }).length;
   document.getElementById("vr_statTotal").textContent   = total;
   document.getElementById("vr_statVacc").textContent    = vacc;
-  document.getElementById("vr_statNot").textContent     = total - vacc - refused;
+  document.getElementById("vr_statNot").textContent     = rows.filter(function(r) { return !r.vaccinated && !vr_isRefused(r); }).length;
+  document.getElementById("vr_statRefused2").textContent = rows.filter(function(r) { return !!r.refused2; }).length;
   document.getElementById("vr_statRefused").textContent = refused;
   /* إجمالي الحيوانات — من الصفوف المعروضة بعد البحث والفلترة */
   var vrAnimals = 0;
@@ -9698,13 +9703,14 @@ if (sortBy === "date") {
     tr.className = r.vaccinated ? "row-vacc" : "row-not";
 var badge;
     var vrPh = vr_escapeHtml(r.phone);
-    if (vr_isRefused(r)) {
+    if (vr_isRefused(r) && !r.vaccinated) {
       badge = '<span class="badge" data-phone="' + vrPh + '" onclick="vr_toggleRefused(this.dataset.phone)" ' +
-              'title="انقر لإلغاء الرفض" style="background:#8e44ad;cursor:pointer;">رفض التحصين ⛔</span>';
+              'title="انقر لإلغاء الرفض" style="background:#8e44ad;cursor:pointer;">رفض الفترة 1 ⛔</span>';
       tr.className = '';
       tr.style.background = '#ff04ff';
     } else if (r.vaccinated) {
-      badge = '<span class="badge badge-vacc">محصن ✓</span>';
+      badge = '<span class="badge badge-vacc" data-phone="' + vrPh + '" onclick="vr_toggleRefused2(this.dataset.phone)" ' +
+              'title="انقر لتسجيل رفض الفترة الثانية" style="cursor:pointer;">محصن ✓</span>';
     } else {
       badge = '<span class="badge badge-not" data-phone="' + vrPh + '" onclick="vr_toggleRefused(this.dataset.phone)" ' +
               'title="انقر لتسجيل رفض التحصين" style="cursor:pointer;">غير محصن ✗</span>';
@@ -9724,7 +9730,7 @@ var isRegistered = vr_registeredPhones.size === 0 || vr_registeredPhones.has(r.p
       '<td style="' + nameCellStyle + '">' + nameContent + '</td>' +
       '<td style="border:1px solid #ccc;padding:6px 8px;text-align:center;">' + vr_escapeHtml(r.area) + '</td>' +
       '<td style="border:1px solid #ccc;padding:6px 8px;text-align:center;">' + vr_escapeHtml(vr_formatDate(r.entryDate)) + '</td>' +
-            '<td style="border:1px solid #ccc;padding:6px 8px;text-align:center;white-space:nowrap;">' + badge + vr_locBtn(r) + '</td>' +
+            '<td style="border:1px solid #ccc;padding:6px 8px;text-align:center;white-space:nowrap;">' + badge + vr_refuse2Badge(r) + vr_locBtn(r) + '</td>' +
       '<td style="border:1px solid #ccc;padding:6px 8px;text-align:right;">'  + (r.vaccinated ? vr_escapeHtml(r.summary || "—") : vr_requestSummary(r)) + '</td>' +
       '<td style="border:1px solid #ccc;padding:6px 8px;text-align:center;">' + vr_animalCell(r) + '</td>';
     tbody.appendChild(tr);
@@ -9784,11 +9790,11 @@ function vr_locBtn(r) {
 var VR_REFUSE_TAG = '⛔ سبب رفض التحصين: ';
 var VR_REFUSE_RE  = /\n?⛔ سبب رفض التحصين:[^\n]*/g;
 
-function vr__askReason() {
+function vr__askReason(title) {
   return new Promise(function (resolve) {
     var m = document.createElement('div');
     m.className = 'custom-modal';
-    m.innerHTML = '<div class="modal-box"><h3>سبب رفض التحصين</h3>' +
+    m.innerHTML = '<div class="modal-box"><h3>' + (title || 'سبب رفض التحصين') + '</h3>' +
       '<textarea id="vrReasonTxt" rows="3" placeholder="اكتب سبب الرفض..." ' +
       'style="width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;font-family:inherit;font-size:15px;resize:vertical"></textarea>' +
       '<div id="vrReasonErr" style="color:#c0392b;font-size:13px;min-height:18px;margin-top:4px"></div>' +
@@ -9852,7 +9858,7 @@ async function vr_toggleRefused(phone) {
     if (cur.error) throw cur.error;
     var newNotes = String(cur.data.notes || '').replace(VR_REFUSE_RE, '').trim();
     if (makeRefused) {
-      var reason = await vr__askReason();
+      var reason = await vr__askReason('سبب رفض الفترة الأولى');
       if (reason === null) throw new Error('تم الإلغاء — لم يُسجَّل الرفض');
       newNotes = (newNotes ? newNotes + '\n' : '') + VR_REFUSE_TAG + reason;
     }
@@ -9865,6 +9871,54 @@ async function vr_toggleRefused(phone) {
     r.notes   = newNotes;
     vr_render();
     showToast(makeRefused ? '✅ تم تسجيل رفض التحصين' : '✅ تم إلغاء حالة الرفض', 'success');
+  } catch (e) {
+    showToast('❌ ' + (e.message || e), 'error');
+  }
+}
+  /* ── رفض الفترة الثانية — مستقل عن حالة الفترة الأولى ── */
+function vr_refuse2Badge(r) {
+  var ph  = vr_escapeHtml(r.phone);
+  var out = '';
+  if (vr_isRefused(r) && r.vaccinated)
+    out += ' <span class="badge" data-phone="' + ph + '" onclick="vr_toggleRefused(this.dataset.phone)" ' +
+      'title="رفض الفترة الأولى ثم حُصِّن — انقر لإلغاء الرفض" style="background:#8e44ad;cursor:pointer;">رفض الفترة 1 ⛔</span>';
+  if (r.refused2)
+    out += ' <span class="badge" data-phone="' + ph + '" onclick="vr_toggleRefused2(this.dataset.phone)" ' +
+      'title="السبب: ' + vr_escapeHtml(r.refused2) + '" style="background:#5b2c6f;cursor:pointer;">رفض الفترة 2 ⛔</span>';
+  return out;
+}
+
+async function vr_toggleRefused2(phone) {
+  if (typeof PERM !== 'undefined' && PERM.isActionAllowed && !PERM.isActionAllowed('update')) {
+    showToast('⛔ ليس لديك صلاحية لتنفيذ هذا الإجراء', 'error'); return;
+  }
+  phone = String(phone).trim();
+  var r = vr_allData.filter(function (x) { return String(x.phone).trim() === phone; })[0];
+  if (!r) return;
+  if (vr_isPast()) {
+    showToast('🔒 للعرض فقط' + (r.refused2 ? '\nسبب الرفض: ' + r.refused2 : ''), 'warning'); return;
+  }
+  var reason = null;
+  if (r.refused2) {
+    var ok = await vr__confirm('↩️ إلغاء رفض الفترة الثانية',
+      'سيتم إلغاء رفض الفترة الثانية للمربي <strong>' + vr_escapeHtml(r.name) + '</strong> (' +
+      vr_escapeHtml(phone) + ').<br><b>السبب المسجَّل:</b> ' + vr_escapeHtml(r.refused2));
+    if (!ok) return;
+  } else {
+   reason = await vr__askReason('سبب رفض الفترة الثانية — ' + vr_escapeHtml(r.name));
+    if (reason === null) return;
+  }
+  showToast('⏳ جاري الحفظ...', 'info');
+  try {
+    var sb = await window.SBAuth.client();
+    var u = await sb.from('vaccination_requests').update({ refused_p2: reason })
+      .eq('wilayat_id', window._sbProfile.wilayat_id).eq('phone', phone)
+      .eq('season', vr_season).select('id');
+    if (u.error) throw u.error;
+    if (!u.data || !u.data.length) throw new Error('لم يُحفظ التغيير — تحقق من صلاحيات التعديل على طلبات التحصين');
+    r.refused2 = reason || '';
+    vr_render();
+    showToast(reason ? '✅ تم تسجيل رفض الفترة الثانية' : '✅ تم إلغاء رفض الفترة الثانية', 'success');
   } catch (e) {
     showToast('❌ ' + (e.message || e), 'error');
   }
@@ -9991,7 +10045,8 @@ function vr_printTable() {
   var t = function (id) { return document.getElementById(id).textContent; };
   expTable('#vr_searchResultsTable', 'متابعة طلبات التحصين', 'pdf', true,
     'موسم ' + vrSeasonLabel(vr_season || vrSeasonNow()) + ' | الإجمالي: ' + t('vr_statTotal') + ' | المحصنون: ' + t('vr_statVacc') +
-    ' | غير المحصنين: ' + t('vr_statNot') + ' | رفض التحصين: ' + t('vr_statRefused') +
+    ' | غير المحصنين: ' + t('vr_statNot')  + ' | رفض الفترة الأولى: ' + t('vr_statRefused') +
+    ' | رفض الفترة الثانية: ' + t('vr_statRefused2') +
     ' | إجمالي الحيوانات: ' + t('vr_totalAnimals'));
 }
 </script>
@@ -16693,8 +16748,17 @@ function names(table, col, filterWilayat) {
                          "location_lat, location_lng, location_acc")
                  .eq("wilayat_id", me.wilayat_id).order("id");
       })
+      ,
+      /* رفض الفترة الثانية — السبب نفسه هو علامة الرفض */
+      pageAll(function () {
+        return sb.from("vaccination_requests").select("phone, refused_p2")
+                 .eq("wilayat_id", me.wilayat_id)
+                 .eq("season", global.vr_season || global.vrSeasonNow())
+                 .not("refused_p2", "is", null).order("id");
+      })
     ]).then(function (res) {
-      var rows = res[0], br = {};
+      var rows = res[0], br = {}, p2 = {};
+      res[2].forEach(function (x) { p2[txt(x.phone)] = txt(x.refused_p2); });
       res[1].forEach(function (b) { br[txt(b.phone)] = b; });
       /* قيمة سجل المربي أولاً — وإن كانت فارغة تُؤخذ قيمة الطلب */
       function pick(bv, rv) { return txt(bv) ? txt(bv) : txt(rv); }
@@ -16718,7 +16782,7 @@ function names(table, col, filterWilayat) {
             camel:         n2s(r.camel),
             entryDate:     txt(r.entry_date),
             vaccinated:    !!r.vaccinated,
-            refused:       !!r.is_refused,
+            refused2:      p2[txt(r.phone)] || "",
             summary:       txt(r.summary)
           };
         })
