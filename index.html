@@ -20825,11 +20825,19 @@ document.addEventListener('visibilitychange',function(){
       live.textContent = interim ? "🎤 " + interim : "";
     };
     rec.onerror = function (ev) {
-      var m = { "not-allowed": "⛔ لم يُسمح باستخدام الميكروفون — فعّله من إعدادات المتصفح",
-                "service-not-allowed": "⛔ لم يُسمح باستخدام الميكروفون — فعّله من إعدادات المتصفح",
-                "network": "⚠️ الكتابة بالصوت تحتاج اتصالاً بالإنترنت",
-                "audio-capture": "⚠️ لا يوجد ميكروفون متصل" }[ev.error];
-      if (m && window.showToast) showToast(m, "error");
+      var code = ev.error;
+      if (code === "no-speech" || code === "aborted") return;   /* صمت أو إيقاف — ليس خطأ */
+      var m = {
+        "not-allowed":            "⛔ الميكروفون محظور لهذا الموقع — اضغط 🔒 بجانب الرابط ← الميكروفون ← سماح، ثم حدّث الصفحة",
+        "service-not-allowed":    "⛔ هذا المتصفح لا يدعم تحويل الكلام إلى نص — افتح التطبيق في Google Chrome",
+        "language-not-supported": "⛔ العربية غير مدعومة في هذا المتصفح — افتح التطبيق في Google Chrome",
+        "network":                "⚠️ الكتابة بالصوت تحتاج اتصالاً بالإنترنت",
+        "audio-capture":          "⚠️ لا يوجد ميكروفون متصل، أو يستخدمه برنامج آخر"
+      }[code] || "⚠️ تعذّرت الكتابة بالصوت";
+      if (window.showToast) showToast(m + " (" + code + ")", "error");
+      if (navigator.permissions) navigator.permissions.query({ name: "microphone" })
+        .then(function (p) { console.warn("[Voice] خطأ:", code, "| إذن الميكروفون:", p.state); })
+        .catch(function () { console.warn("[Voice] خطأ:", code); });
     };
     rec.onend = function () {
       btn.classList.remove("on"); btn.textContent = "🎤"; btn.title = "الكتابة بالصوت";
