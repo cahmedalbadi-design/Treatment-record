@@ -5340,7 +5340,7 @@ function dim_printTable() {
   font-size:15px !important;text-align:center}
 #treatment .main-container.tr-layout{max-width:1400px;margin:0 auto}
 #treatment .tr-layout .right-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
-  grid-template-areas:"breeder visit animals" "diag diag drugs" "fin fin fin" "actions actions actions" "daily daily daily"}
+  grid-template-areas:"breeder visit animals" "diag diag diag" "fin fin fin" "actions actions actions" "daily daily daily"}
 #treatment .tr-c-breeder{grid-area:breeder;--trc:#00b8d9}
 #treatment .tr-c-visit  {grid-area:visit;  --trc:#6c5ce7}
 #treatment .tr-c-animals{grid-area:animals;--trc:#2bb673}
@@ -5372,13 +5372,32 @@ function dim_printTable() {
 #treatment .tr-hint{display:block;font-size:11px;color:#7a959e;margin-top:2px}
 
 /* التشخيص والأدوية */
-#treatment .diagnosis-row,#treatment .tr-head-diag{display:grid;grid-template-columns:24px minmax(0,2.2fr) minmax(0,1.3fr) 72px;
+/* البنود العلاجية: [# | نوع الحيوان | العدد | التشخيص] + [الدواء | الكمية | ➕] */
+#treatment .tr-dx-head,#treatment .tr-dx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+#treatment .tr-dx-hd,#treatment .diagnosis-row{display:grid;grid-template-columns:24px minmax(0,1.1fr) 72px minmax(0,2fr);
+  gap:6px;align-items:center}
+#treatment .tr-dx-hr,#treatment .drug-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 34px;
   gap:6px;align-items:center;margin:0 0 7px}
-#treatment .drug-row,#treatment .tr-head-drug{display:grid;grid-template-columns:24px minmax(0,1fr) 84px;
-  gap:6px;align-items:center;margin:0 0 7px}
-#treatment .tr-head{font-size:11px;font-weight:bold;color:#7a959e;margin-bottom:4px}
+#treatment .tr-dx-head{font-size:11px;font-weight:bold;color:#7a959e;margin-bottom:4px}
+#treatment .diagnosis-row .tr-num{order:0}
+#treatment .diagnosis-row .tr-dx-ty{order:1}
+#treatment .diagnosis-row .tr-dx-ct{order:2}
+#treatment .diagnosis-row .tr-dx-dz{order:3}
+#treatment .tr-dx-same{order:4;grid-column:2/-1;justify-self:start;background:#eef8f2;border:1px solid #2bb673;color:#1d7a4a;
+  border-radius:20px;padding:3px 12px;font-size:11.5px;font-weight:bold;cursor:pointer}
+#treatment .tr-dx-same.is-other{background:#fff3e6;border-color:#e67e22;color:#b85d0d}
+#treatment .diagnosis-row{align-self:start}
+#treatment .tr-dx{border-bottom:1px dashed var(--tr-line);padding:0 0 4px;margin:0 0 8px}
 #treatment .tr-num{width:22px;height:22px;border-radius:50%;background:#f4f4f4;color:var(--trc);font-size:11px;
   font-weight:bold;display:flex;align-items:center;justify-content:center}
+#treatment .tr-add-drug{height:32px;border:1px dashed #e67e22;background:#fff8f1;color:#e67e22;border-radius:8px;
+  cursor:pointer;font-size:13px;padding:0}
+#treatment .tr-add-dx{background:none;border:1px dashed var(--trc);color:var(--trc);border-radius:8px;
+  padding:5px 14px;font-size:12px;font-weight:bold;cursor:pointer}
+@media (max-width:900px){
+  #treatment .tr-dx{grid-template-columns:minmax(0,1fr)}
+  #treatment .tr-dx-hr{display:none}
+}
 #treatment .diagnosis-row input[type=number],#treatment .drug-row input[type=number]{text-align:center}
 
 /* الحيوانات */
@@ -5386,6 +5405,7 @@ function dim_printTable() {
 #treatment .tr-animal{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f6fbf8;
   border:1px solid #d9efe2;border-radius:8px;padding:5px 8px;cursor:text;font-weight:bold;font-size:12.5px;color:#2b5a3d}
 #treatment .tr-animal input{width:64px !important;text-align:center;padding:5px !important}
+#treatment .tr-animal input[readonly]{background:#eef3f5 !important;color:#3d5a63;cursor:not-allowed}
 
 /* المالية */
 #treatment .tr-fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:12px}
@@ -5423,7 +5443,7 @@ function dim_printTable() {
 /* الشاشات الأصغر */
 @media (max-width:700px){
   #treatment .tr-layout .right-panel{grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"breeder" "visit" "animals" "diag" "drugs" "fin" "actions" "daily"}
+    grid-template-areas:"breeder" "visit" "animals" "diag" "fin" "actions" "daily"}
   #treatment .tr-fin{grid-template-columns:1fr}
   #treatment .tr-agroup{border-left:0;padding:0;width:100%;justify-content:center}
   #treatment .tr-b{flex:1}
@@ -5439,11 +5459,11 @@ function dim_printTable() {
   #treatment .tr-agroup:last-child{border-bottom:0;padding-bottom:0}
     #treatment .tr-b{width:100%;text-align:center;white-space:normal;-webkit-text-stroke:.3px currentColor}
   #treatment .tr-layout .right-panel{
-    grid-template-areas:"breeder visit animals" "diag diag drugs" "fin fin fin" "daily daily daily"}
+    grid-template-areas:"breeder visit animals" "diag diag diag" "fin fin fin" "daily daily daily"}
 }
 @media (min-width:701px) and (max-width:1100px){
   #treatment .tr-layout .right-panel{
-    grid-template-areas:"breeder visit" "diag diag" "drugs animals" "fin fin" "daily daily"}
+    grid-template-areas:"breeder visit" "diag diag" "animals animals" "fin fin" "daily daily"}
 }
 
 /* غطاء يخفي المحتوى عند مروره فوق الشريط */
@@ -5553,35 +5573,180 @@ function dim_printTable() {
     <span class="tr-hint" style="margin-top:8px">💡 المبلغ يُحسب تلقائياً من هذه الأعداد (عدا الدواجن)</span>
   </div>
 
-  <!-- ٤) تشخيص المرض -->
+  <!-- ٤) البنود العلاجية — كل تشخيص ومعه أدويته -->
   <div class="card tr-card tr-c-diag">
-    <h3><span class="tr-step">4</span>🩺 تشخيص المرض</h3>
+    <h3><span class="tr-step">4</span>🩺💊 البنود العلاجية</h3>
     <datalist id="tr_diseaseList"></datalist>
     <datalist id="tr_typeListFixed"><option>ماعز</option><option>أغنام</option><option>أبقار</option><option>جمال</option><option>خيول</option><option>قطط</option><option>كلاب</option><option>دواجن</option></datalist>
-    <div class="tr-head tr-head-diag"><span>#</span><span>المرض</span><span>نوع الحيوان</span><span>العدد</span></div>
-    <script>formRows(5, function (i) {
-      return '<div class="diagnosis-row"><span class="tr-num">' + i + '</span>' +
-        '<input list="tr_diseaseList"' + (i === 1 ? ' id="tr_diseaseInput"' : '') + ' placeholder="المرض">' +
-        '<input list="tr_typeListFixed" placeholder="نوع الحيوان">' +
-        '<input type="number" min="0" placeholder="العدد"></div>';
-    });</script>
-  </div>
-
-  <!-- ٥) الأدوية -->
-  <div class="card tr-card tr-c-drugs">
-    <h3><span class="tr-step">5</span>💊 الأدوية المصروفة</h3>
     <datalist id="tr_drugList"></datalist>
-    <div class="tr-head tr-head-drug"><span>#</span><span>الدواء</span><span>الكمية</span></div>
-    <script>formRows(5, function (i) {
-      return '<div class="drug-row"><span class="tr-num">' + i + '</span>' +
-        '<input list="tr_drugList" class="tr_drug-input" placeholder="دواء">' +
-        '<input type="number" class="tr_drug-qty" placeholder="الكمية"></div>';
-    });</script>
+    <script>
+    /* ترتيب الحقول داخل الصف (المرض، النوع، العدد) لم يتغير — العرض فقط يُرتَّب بالـ CSS */
+    function trDiagRowHtml(i) {
+      return '<div class="diagnosis-row"><span class="tr-num">' + i + '</span>' +
+        '<input list="tr_diseaseList" class="tr-dx-dz"' + (i === 1 ? ' id="tr_diseaseInput"' : '') + ' placeholder="التشخيص">' +
+        '<input list="tr_typeListFixed" class="tr-dx-ty" placeholder="نوع الحيوان">' +
+        '<input type="number" min="0" class="tr-dx-ct" placeholder="العدد">' +
+        '<button type="button" class="tr-dx-same" data-other="0" style="display:none" onclick="trToggleSame(this)"></button></div>';
+    }
+    function trDrugRowHtml() {
+      return '<div class="drug-row">' +
+        '<input list="tr_drugList" class="tr_drug-input" dir="auto" placeholder="الدواء">' +
+        '<input type="number" class="tr_drug-qty" placeholder="الكمية">' +
+        '<button type="button" class="tr-add-drug" title="إضافة دواء لهذا التشخيص" ' +
+        'onclick="trAddDrug(this.closest(\'.tr-dx\'), true)">➕</button></div>';
+    }
+    function trDxBox() { return document.getElementById("tr_dxList"); }
+    /* إضافة دواء تحت تشخيص معيّن */
+    function trAddDrug(dx, focus) {
+      var list = dx.querySelector(".tr-dx-drugs");
+      list.insertAdjacentHTML("beforeend", trDrugRowHtml());
+      var row = list.lastElementChild;
+      if (focus) row.querySelector("input").focus();
+      return row;
+    }
+    /* إضافة بند (تشخيص) جديد ومعه صف دواء واحد */
+    function trAddDx(focus) {
+      var box = trDxBox(), i = box.querySelectorAll(".tr-dx").length + 1;
+      box.insertAdjacentHTML("beforeend",
+        '<div class="tr-dx">' + trDiagRowHtml(i) + '<div class="tr-dx-drugs"></div></div>');
+      var dx = box.lastElementChild;
+      trAddDrug(dx);
+      if (focus) dx.querySelector(".diagnosis-row .tr-dx-ty").focus();
+      return dx;
+    }
+    /* الرجوع إلى بند واحد بدواء واحد */
+    function trResetRows() {
+      var box = trDxBox(), dxs = box.querySelectorAll(".tr-dx"), j;
+      for (j = dxs.length - 1; j >= 1; j--) dxs[j].remove();
+      var first = box.querySelector(".tr-dx") || trAddDx();
+      var rows = first.querySelectorAll(".drug-row");
+      for (j = rows.length - 1; j >= 1; j--) rows[j].remove();
+      if (window.trAnimalsReset) trAnimalsReset();
+    }
+    /* بناء البنود من بيانات حالة وتوزيع الأدوية على تشخيصاتها */
+    function trLayoutRows(data) {
+      trResetRows();
+      var box = trDxBox(), dz = data.diseases || [], dr = data.drugs || [],
+          qt = data.drugQuantities || [], dg = data.drugDiag || [];
+      var n = Math.max(1, dz.length);
+      dg.forEach(function (k) { k = parseInt(k, 10) || 1; if (k > n) n = k; });
+      while (box.querySelectorAll(".tr-dx").length < n) trAddDx();
+      box.querySelectorAll(".drug-row input").forEach(function (el) { el.value = ""; });
+      var dxs = box.querySelectorAll(".tr-dx"), used = [];
+      dr.forEach(function (name, j) {
+        if (!String(name || "").trim()) return;
+        var k = Math.min(Math.max(parseInt(dg[j], 10) || 1, 1), n) - 1;
+        var row = used[k] ? trAddDrug(dxs[k]) : dxs[k].querySelector(".drug-row");
+        used[k] = true;
+        row.querySelector(".tr_drug-input").value = name;
+        row.querySelector(".tr_drug-qty").value   = (qt[j] === null || qt[j] === undefined) ? "" : qt[j];
+      });
+    }
+    /* ═══ عدد الحيوانات المعالجة من البنود ═══
+       أول بند لكل نوع = الأساس. البند المكرر لنفس النوع:
+       «نفس الحيوانات» → يُؤخذ العدد الأكبر | «حيوانات أخرى» → يُضاف عدده */
+    var TR_SPECIES = { "ماعز": "goat", "أغنام": "sheep", "أبقار": "cow", "جمال": "camel",
+                       "خيول": "horse", "قطط": "cat", "كلاب": "dog", "دواجن": "poultry" };
+    function trReadRows() {
+      return Array.from(document.querySelectorAll("#treatment .diagnosis-row")).map(function (r) {
+        var b = r.querySelector(".tr-dx-same");
+        return { btn: b, id: TR_SPECIES[r.querySelector(".tr-dx-ty").value.trim()],
+                 n: parseInt(r.querySelector(".tr-dx-ct").value, 10) || 0,
+                 other: !!(b && b.dataset.other === "1") };
+      });
+    }
+    function trCalcAnimals(list) {
+      var g = {}, out = {};
+      list.forEach(function (x) {
+        if (!x.id || !x.n) return;
+        var e = g[x.id];
+        if (!e) { g[x.id] = { max: x.n, add: 0 }; return; }
+        if (x.other) e.add += x.n; else if (x.n > e.max) e.max = x.n;
+      });
+      Object.keys(g).forEach(function (k) { out[k] = g[k].max + g[k].add; });
+      return out;
+    }
+    /* إظهار السؤال فقط عند تكرار نفس النوع */
+    function trRenderSame(rows) {
+      var seen = {};
+      rows.forEach(function (x) {
+        var rep = x.id && x.n && seen[x.id];
+        if (x.id && x.n) seen[x.id] = 1;
+        if (!x.btn) return;
+        x.btn.style.display = rep ? "" : "none";
+        x.btn.textContent = x.other ? "➕ حيوانات أخرى — يُضاف عددها"
+                                    : "🔁 نفس الحيوانات — لا يُضاف عددها";
+        x.btn.classList.toggle("is-other", x.other);
+      });
+    }
+    function trSyncAnimals(e) {
+      var rows = trReadRows();
+      trRenderSame(rows);
+      if (e) window._trAnimalsKeep = false;      /* أي تعديل من المستخدم يعيد الحساب */
+      if (window._trAnimalsKeep) return;
+      var m = trCalcAnimals(rows);
+      FORM_ANIMALS.forEach(function (a) {
+        var el = document.getElementById("tr_animal_" + a[0]);
+        if (!el) return;
+        var v = m[a[0]] ? String(m[a[0]]) : "";
+        if (el.value !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+      });
+    }
+    function trToggleSame(btn) {
+      btn.dataset.other = btn.dataset.other === "1" ? "0" : "1";
+      trSyncAnimals({});
+    }
+    function trAnimalsReset() {
+      window._trAnimalsKeep = false;
+      FORM_ANIMALS.forEach(function (a) {
+        var el = document.getElementById("tr_animal_" + a[0]);
+        if (el) el.readOnly = true;
+      });
+      document.querySelectorAll("#treatment .tr-dx-same").forEach(function (b) { b.dataset.other = "0"; });
+      trRenderSame(trReadRows());
+    }
+    /* عند فتح حالة: يُستنتج اختيار «نفس/أخرى» من الأعداد المحفوظة.
+       إن تعذّر (حالات قديمة) تُعرض الأعداد كما حُفظت حتى يُعدَّل أي بند */
+    function trAnimalsAfterFill(data) {
+      var a = data.animals || {}, ok = true, by = {};
+      trReadRows().forEach(function (x) { if (x.id && x.n) (by[x.id] = by[x.id] || []).push(x); });
+      FORM_ANIMALS.forEach(function (f) {
+        var id = f[0], S = parseInt(a[id], 10) || 0, g = by[id] || [];
+        if (!g.length) { if (S) ok = false; return; }
+        var lim = Math.min(g.length - 1, 10), best = -1, bestBits = 99;
+        for (var mask = 0; mask < (1 << lim); mask++) {
+          var list = g.map(function (x, i) {
+            return { id: id, n: x.n, other: i > 0 && !!(mask & (1 << (i - 1))) };
+          });
+          if (trCalcAnimals(list)[id] !== S) continue;
+          var bits = 0; for (var t = mask; t; t >>= 1) bits += t & 1;
+          if (bits < bestBits) { best = mask; bestBits = bits; }
+        }
+        if (best < 0) { ok = false; return; }
+        g.slice(1).forEach(function (x, i) { if (x.btn) x.btn.dataset.other = (best & (1 << i)) ? "1" : "0"; });
+      });
+      window._trAnimalsKeep = !ok;
+      trRenderSame(trReadRows());
+    }
+    </script>
+    <div class="tr-dx-head">
+      <div class="tr-dx-hd"><span>#</span><span>نوع الحيوان</span><span>العدد</span><span>التشخيص</span></div>
+      <div class="tr-dx-hr"><span>الدواء</span><span>الكمية</span><span></span></div>
+    </div>
+    <div id="tr_dxList"></div>
+    <script>
+      trResetRows();
+      /* أي تغيير في نوع الحيوان أو العدد ← تحديث عدد الحيوانات المعالجة */
+      ["input", "change"].forEach(function (ev) {
+        trDxBox().addEventListener(ev, trSyncAnimals);
+      });
+    </script>
+    <button type="button" class="tr-add-dx" onclick="trAddDx(true)">➕ إضافة تشخيص</button>
   </div>
 
   <!-- ٦) البيانات المالية والملاحظات -->
   <div class="card tr-card tr-c-fin">
-    <h3><span class="tr-step">6</span>💰 البيانات المالية والملاحظات</h3>
+    <h3><span class="tr-step">5</span>💰 البيانات المالية والملاحظات</h3>
     <div class="tr-fin">
       <div class="tr-field"><label for="tr_receipt">رقم الإيصال</label>
         <input type="number" id="tr_receipt" step="1">
@@ -5900,6 +6065,7 @@ function trcollectFormData() {
     diseaseCounts:  [],
     drugs:          [],
     drugQuantities: [],
+    drugDiag:       [],
     animals: {
       goat:    trgetValue("tr_animal_goat"),
       sheep:   trgetValue("tr_animal_sheep"),
@@ -5924,6 +6090,8 @@ function trcollectFormData() {
     const qi = row.querySelector(".tr_drug-qty");
     data.drugs.push(di ? di.value : "");
         data.drugQuantities.push(qi ? qi.value : "");
+    const bx = row.closest(".tr-dx");
+    data.drugDiag.push(bx ? Array.from(document.querySelectorAll("#treatment .tr-dx")).indexOf(bx) + 1 : 1);
   });
 
   return data;
@@ -5940,6 +6108,7 @@ function trfillFormWithData(data) {
     trsafeSet("tr_regionInput",     data.region);
     trsafeSet("tr_civilInput",      data.civil);
     // صفوف التشخيص
+    if (window.trLayoutRows) trLayoutRows(data);
     document.querySelectorAll("#treatment .diagnosis-row").forEach((row, i) => {
       const inp = row.querySelectorAll("input");
       if (inp[0]) inp[0].value = (data.diseases      && data.diseases[i])      || "";
@@ -5947,13 +6116,7 @@ function trfillFormWithData(data) {
       if (inp[2]) inp[2].value = (data.diseaseCounts && data.diseaseCounts[i]) || "";
     });
 
-    // صفوف الأدوية
-    document.querySelectorAll("#treatment .drug-row").forEach((row, j) => {
-      const di = row.querySelector(".tr_drug-input");
-      const qi = row.querySelector(".tr_drug-qty");
-      if (di) di.value = (data.drugs          && data.drugs[j])          || "";
-      if (qi) qi.value = (data.drugQuantities && data.drugQuantities[j]) || "";
-    });
+    // صفوف الأدوية — تُوزَّع على تشخيصاتها داخل trLayoutRows أعلاه
 
     trsafeSet("tr_treatmentPlace",  data.treatmentPlace);
     trsafeSet("tr_notes",           data.notes);
@@ -5969,6 +6132,7 @@ function trfillFormWithData(data) {
       trsafeSet("tr_animal_dog",     data.animals.dog);
       trsafeSet("tr_animal_poultry", data.animals.poultry);
     }
+    if (window.trAnimalsAfterFill) trAnimalsAfterFill(data);
 
     trsafeSet("tr_receipt",       data.receipt);
     trsafeSet("tr_amount",        data.amount);
@@ -5991,6 +6155,7 @@ function trclearForm() {
   trfetchBreederData("");
   trclearBreederFieldColors();
 
+  if (window.trResetRows) trResetRows();
   document.querySelectorAll("#treatment .diagnosis-row").forEach(row => {
     row.querySelectorAll("input").forEach(inp => { inp.value = ""; });
   });
@@ -6034,6 +6199,7 @@ function trclearFormExcept(exceptId) {
     if (el) { el.value = ""; el.classList.remove("warning-expired"); }
   });
 
+  if (window.trResetRows) trResetRows();
   document.querySelectorAll("#treatment .diagnosis-row").forEach(row => {
     row.querySelectorAll("input").forEach(inp => { inp.value = ""; });
   });
@@ -6211,6 +6377,10 @@ function trcheckDiagnosisRows() {
     if (!dv && !qv) return;
     var n = "الدواء " + (i + 1) + ": ", ok = true;
     if (!dv)      { errors.push(n + "اختر اسم الدواء"); mark(di); ok = false; }
+    var bx = row.closest(".tr-dx");
+    if (dv && bx && !val(bx.querySelector(".diagnosis-row input"))) {
+      errors.push(n + "لا يوجد تشخيص في البند الذي أُضيف تحته"); mark(di); ok = false;
+    }
     if (!pos(qv)) { errors.push(n + "أدخل الكمية");     mark(qi); ok = false; }
     if (ok) drugCount++;
   });
@@ -16202,7 +16372,7 @@ function diseaseId(n) { return findOrCreate(n, "diseases", "diseases", null, fal
   function buildDiagnoses(d) {
     var dz = arr(d.diseases), ty = arr(d.types), ct = arr(d.diseaseCounts);
     var jobs = [];
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < dz.length; i++) {
       if (!txt(dz[i])) continue;
       jobs.push(Promise.all([diseaseId(dz[i]), speciesId(ty[i])]).then(
         (function (n) { return function (v) {
@@ -16225,18 +16395,33 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
   }
 
   function buildDrugs(d) {
-    var dr = arr(d.drugs), qt = arr(d.drugQuantities);
+    var dr = arr(d.drugs), qt = arr(d.drugQuantities), dg = arr(d.drugDiag), dz = arr(d.diseases);
+    /* رقم البند في النموذج ← ترتيبه بين التشخيصات المحفوظة فعلاً (الفارغة لا تُحفظ) */
+    var rank = [], c = 0;
+    for (var k = 0; k < dz.length; k++) rank[k] = txt(dz[k]) ? ++c : null;
     var jobs = [];
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < dr.length; i++) {
       if (!txt(dr[i])) continue;
       jobs.push(drugId(dr[i]).then(
         (function (n) { return function (id) {
-          return { drug_id: id, quantity: dec(qt[n]) || 0 };
+          return { drug_id: id, quantity: dec(qt[n]) || 0,
+                   diag_no: rank[(int(dg[n]) || 1) - 1] || null };
         }; })(i)
       ));
     }
     return Promise.all(jobs).then(function (rows) {
       return rows.filter(function (r) { return r.drug_id; });
+    });
+  }
+
+  /* حفظ الأدوية — إن لم يكن عمود diag_no موجوداً تُحفظ بدونه (كالسابق) */
+  function insertDrugs(rows) {
+    return sb.from("treatment_drugs").insert(rows).then(function (r) {
+      if (r.error && /diag_no/.test(r.error.message || ""))
+        return sb.from("treatment_drugs").insert(rows.map(function (x) {
+          var y = Object.assign({}, x); delete y.diag_no; return y;
+        }));
+      return r;
     });
   }
 
@@ -16291,11 +16476,19 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
             var jobs = [];
             if (diag.length) jobs.push(sb.from("treatment_diagnoses")
               .insert(diag.map(function (x) { x.case_id = id; return x; })));
-            if (meds.length) jobs.push(sb.from("treatment_drugs")
-              .insert(meds.map(function (x) { x.case_id = id; return x; })));
+            if (meds.length) jobs.push(insertDrugs(
+              meds.map(function (x) { x.case_id = id; return x; })));
 
               return Promise.all(jobs).then(function (res) {
-              res.forEach(function (x) { if (x.error) throw x.error; });
+              var bad = res.filter(function (x) { return x.error; })[0];
+              if (bad) {
+                /* حماية: لا تبقى حالة ناقصة — تُحذف الحالة التي أُنشئت للتو ثم يظهر الخطأ */
+                return Promise.all([
+                  sb.from("treatment_diagnoses").delete().eq("case_id", id),
+                  sb.from("treatment_drugs").delete().eq("case_id", id)
+                ]).then(function () { return sb.from("treatment_cases").delete().eq("id", id); })
+                  .then(function () { throw bad.error; });
+              }
               return { success: true, message: "تم الحفظ",
               caseNumber: r.data.case_no, rowId: id };
             });
@@ -16335,8 +16528,8 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
                 var jobs = [];
                 if (v[2].length) jobs.push(sb.from("treatment_diagnoses")
                   .insert(v[2].map(function (x) { x.case_id = id; return x; })));
-                if (v[3].length) jobs.push(sb.from("treatment_drugs")
-                  .insert(v[3].map(function (x) { x.case_id = id; return x; })));
+                if (v[3].length) jobs.push(insertDrugs(
+                  v[3].map(function (x) { x.case_id = id; return x; })));
                 return Promise.all(jobs);
               })
 .then(function (ins) {
@@ -16366,14 +16559,14 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
     "possession_no_snapshot, goats, sheep, cattle, camels, horses, cats, dogs, poultry, " +
     "breeders ( phone, name, civil_id, holding_expiry, regions(name) ), " +
     "treatment_places ( name ), " +
-    "treatment_diagnoses ( animal_count, diseases(name), species(name_ar) ), " +
-    "treatment_drugs ( quantity, drugs(name) ), " +
+    "treatment_diagnoses ( id, animal_count, diseases(name), species(name_ar) ), " +
+    "treatment_drugs ( id, quantity, diag_no, drugs(name) ), " +
     "creator:created_by(full_name), editor:updated_by(full_name)";
 
   function toApp(c) {
     var b  = c.breeders || {},
-        dz = c.treatment_diagnoses || [],
-        dr = c.treatment_drugs || [];
+        dz = (c.treatment_diagnoses || []).slice().sort(byId),
+        dr = (c.treatment_drugs || []).slice().sort(byId);
     return {
       caseNumber:    c.case_no,
       phone:         txt(b.phone),
@@ -16395,6 +16588,7 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
       diseaseCounts:  dz.map(function (x) { return x.animal_count; }),
       drugs:          dr.map(function (x) { return x.drugs ? x.drugs.name : ""; }),
       drugQuantities: dr.map(function (x) { return x.quantity; }),
+      drugDiag:       dr.map(function (x) { return x.diag_no || 1; }),
       animals: {
         goat: c.goats||"", sheep: c.sheep||"", cow: c.cattle||"", camel: c.camels||"",
         horse: c.horses||"", cat: c.cats||"", dog: c.dogs||"", poultry: c.poultry||""
@@ -16406,8 +16600,15 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
     var no = int(p.caseNumber || p.searchValue);
     if (!no) return Promise.resolve({ success: false, message: "رقم الحالة مطلوب" });
 
-    return sb.from("treatment_cases").select(CASE_COLS)
-      .eq("wilayat_id", me.wilayat_id).eq("case_no", no).maybeSingle()
+    function q(cols) {
+      return sb.from("treatment_cases").select(cols)
+        .eq("wilayat_id", me.wilayat_id).eq("case_no", no).maybeSingle();
+    }
+    return q(CASE_COLS)
+      .then(function (r) {   /* إن لم يكن عمود diag_no موجوداً تُجلب الحالة بدونه */
+        return (r.error && /diag_no/.test(r.error.message || ""))
+          ? q(CASE_COLS.replace("diag_no, ", "")) : r;
+      })
       .then(function (r) {
         if (r.error) throw r.error;
         if (!r.data) return { success: false, message: "لم يتم العثور على الحالة رقم " + no };
@@ -16550,7 +16751,7 @@ function names(table, col, filterWilayat) {
     for (var j = 1; j <= 5; j++) h.push("الدواء " + j, "الكمية " + j);
     h.push("مكان العلاج", "ماعز", "أغنام", "أبقار", "جمال", "خيول", "قطط", "كلاب", "دواجن",
            "رقم الإيصال", "الملاحظات", "المبلغ", "معدل البيانات", "الحالة",
-           "مدخل البيانات", "التاريخ");
+           "مدخل البيانات", "التاريخ", "تشخيصات إضافية", "أدوية إضافية");
     return h;
   })();
 
@@ -16591,6 +16792,13 @@ function names(table, col, filterWilayat) {
            c.is_complete ? "مكتملة" : "غير مكتملة",
            c.creator ? txt(c.creator.full_name) : "",
            txt(c.treated_on));
+    /* ما زاد على ٥ تشخيصات/أدوية — يُلحق في آخر الصف حتى لا تتغير مواقع الأعمدة الحالية */
+    a.push(dz.slice(5).map(function (d) {
+             return txt(d.diseases && d.diseases.name) + " (" + txt(d.species && d.species.name_ar) + " × " + d.animal_count + ")";
+           }).join(" ، "),
+           dr.slice(5).map(function (m) {
+             return txt(m.drugs && m.drugs.name) + " × " + m.quantity;
+           }).join(" ، "));
     return a;
   }
 
