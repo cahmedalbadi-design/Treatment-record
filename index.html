@@ -10244,15 +10244,15 @@ function fo_stRemove(v){fo_stSel.splice(fo_stSel.indexOf(v),1);fo_stRefresh();}
 function fo_stClear(){fo_stSel=[];fo_stRefresh();}
 function fo_stLoad(v){fo_stSel=v?v.split(/[،,]/).map(function(s){return s.trim();}).filter(Boolean):[];fo_stRefresh();}
 </script>        
-<div class="row"><label>تاريخ المرض</label><input type="text" id="diseaseDate" placeholder=" "></div>
-        <div class="row"><label>الصفة التشريحية</label><input id="anatomicalFeature"></div>
-        <div class="row"><label>توصيف الحالة</label><input id="pathologyDesc"></div>
+<div class="row"><label>تاريخ المرض</label><input type="text" id="diseaseDate" placeholder=" " data-voice></div>
+        <div class="row"><label>الصفة التشريحية</label><input id="anatomicalFeature" data-voice></div>
+        <div class="row"><label>توصيف الحالة</label><input id="pathologyDesc" data-voice></div>
         <div class="row"><label>عدد المريضة</label><input type="number" id="sickCount"></div>
         <div class="row"><label>عدد المخالطة</label><input type="number" id="contactCount"></div>
         <div class="row"><label>عدد النافقة</label><input type="number" id="deathCount"></div>
         <div class="row"><label>تاريخ أخذ العينة</label><input type="date" id="sampleTakenDate"></div>
         <div class="row"><label>تاريخ إرسال العينة</label><input type="date" id="sampleSentDate"></div>
-        <div class="row"><label>المرض المشتبه</label><input id="suspectedDisease"></div>
+        <div class="row"><label>المرض المشتبه</label><input id="suspectedDisease" data-voice></div>
       </div>
       <div class="card">
         <h3>الفحص المطلوب</h3>
@@ -20855,7 +20855,8 @@ document.addEventListener('visibilitychange',function(){
   });
 
   function attach(el) {
-    if (el._vx || el.readOnly || el.disabled) return;
+        if (el._vx || el.readOnly || el.disabled) return;
+    if (el.closest("#userAdmin, .ua-modal")) return;   /* لا ميكروفون في إدارة النظام */
     if (!el.offsetWidth) { io.observe(el); return; }
     el._vx = true;
     var wrap = document.createElement("span"), par = el.parentNode;
