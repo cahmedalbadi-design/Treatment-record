@@ -2106,6 +2106,15 @@ document.addEventListener('DOMContentLoaded', function () {
           oninput="document.getElementById('toastSizeVal').textContent=this.value+'px';document.getElementById('toastContainer').style.fontSize=this.value+'px';">
         <span id="toastSizeVal" style="min-width:35px;font-weight:bold;color:#00b8d9">14px</span>
       </div>
+            <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px">
+        <label style="font-weight:bold;width:130px">لغة الكتابة بالصوت:</label>
+        <select id="vxLang" style="padding:4px 8px;border:2px solid #00b8d9;border-radius:4px;font-family:inherit"
+          onchange="try{localStorage.setItem('vxLang',this.value)}catch(e){};showToast('🎤 لغة الميكروفون: '+this.options[this.selectedIndex].text,'success')">
+          <option value="ar-OM">🇴🇲 العربية</option>
+          <option value="en-US">🇬🇧 English</option>
+        </select>
+        <script>try{document.getElementById('vxLang').value=localStorage.getItem('vxLang')||'ar-OM'}catch(e){}</script>
+      </div>
       <div style="display:flex;gap:8px;margin-top:12px">
         <button onclick="saveAppearance()" style="background:#2bb673;color:#fff;padding:7px 16px;border:none;border-radius:5px;cursor:pointer;font-family:inherit;font-weight:bold">💾 حفظ</button>
         <button onclick="resetAppearance()" style="background:#e65050;color:#fff;padding:7px 16px;border:none;border-radius:5px;cursor:pointer;font-family:inherit;font-weight:bold">↺ إعادة تعيين</button>
@@ -3311,7 +3320,8 @@ async function annInbox() {
   m.innerHTML = '<div class="modal-box" style="max-width:520px;text-align:right"><h3>📥 صندوق الوارد</h3>' +
     '<div id="annTabs" style="display:flex;gap:6px;margin-bottom:8px"></div>' +
     '<div id="annList" style="max-height:60vh;overflow:auto">⏳ جاري التحميل...</div>' +
-    '<div class="modal-buttons" style="margin-top:12px"><button class="cancel-btn">إغلاق</button></div></div>';
+    '<div class="modal-buttons" style="margin-top:12px"><button class="confirm-btn" id="annAllRead">✔️ قراءة الكل</button>' +
+    '<button class="cancel-btn">إغلاق</button></div></div>';
   document.body.appendChild(m);
   m.querySelector('.cancel-btn').onclick = function () { m.remove(); };
   m.onclick = function (e) { if (e.target === m) m.remove(); };
@@ -3354,6 +3364,18 @@ async function annInbox() {
         annSave(all); annBadge(srvUnread());
       } else annRead(a.id).then(function () { annBadge(srvUnread()); });
     }
+  };
+  /* ✔️ قراءة الكل — كل التبويبات */
+  m.querySelector('#annAllRead').onclick = function () {
+    var ids = list.filter(function (x) { return !x.local && !x.read; }).map(function (x) { return x.id; });
+    var loc = annLocal(); loc.forEach(function (x) { x.read = true; }); annSave(loc);
+    list.forEach(function (x) { x.read = true; });
+    show(); annBadge(0);
+    if (ids.length) window.SBAuth.client().then(function (sb) {
+      return sb.from('announcement_reads').insert(ids.map(function (id) { return { announcement_id: id }; }));
+    }).then(function (r) {
+      if (r && r.error) showToast('⚠️ تعذّر حفظ حالة القراءة: ' + r.error.message, 'error');
+    });
   };
   show();
 }
@@ -21018,7 +21040,7 @@ document.addEventListener('visibilitychange',function(){
   function start(el, btn, live) {
     if (cur) { var same = cur.el === el; stop(); if (same) return; }
     rec = new SR();
-    rec.lang = "ar-OM";
+        try { rec.lang = localStorage.getItem("vxLang") || "ar-OM"; } catch (x) { rec.lang = "ar-OM"; }
     rec.continuous = true;
     rec.interimResults = true;
     cur = { el: el, btn: btn, live: live };
@@ -21038,7 +21060,7 @@ document.addEventListener('visibilitychange',function(){
       var m = {
         "not-allowed":            "⛔ الميكروفون محظور لهذا الموقع — اضغط 🔒 بجانب الرابط ← الميكروفون ← سماح، ثم حدّث الصفحة",
         "service-not-allowed":    "⛔ هذا المتصفح لا يدعم تحويل الكلام إلى نص — افتح التطبيق في Google Chrome",
-        "language-not-supported": "⛔ العربية غير مدعومة في هذا المتصفح — افتح التطبيق في Google Chrome",
+        "language-not-supported": "⛔ اللغة المختارة غير مدعومة في هذا المتصفح — افتح التطبيق في Google Chrome",
         "network":                "⚠️ الكتابة بالصوت تحتاج اتصالاً بالإنترنت",
         "audio-capture":          "⚠️ لا يوجد ميكروفون متصل، أو يستخدمه برنامج آخر"
       }[code] || "⚠️ تعذّرت الكتابة بالصوت";
