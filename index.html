@@ -20762,5 +20762,120 @@ document.addEventListener('visibilitychange',function(){
   ui();
 })();
 </script>
+  <!-- ═══ الكتابة بالصوت 🎤 — يُلصق قبل </body> مباشرة ═══ -->
+<style>
+.vx-wrap{position:relative;display:inline-block;vertical-align:top;max-width:100%}
+.vx-wrap.full{display:block}
+.vx-wrap.one .vx-btn{bottom:auto;top:50%;transform:translateY(-50%);width:26px;height:26px;line-height:26px;font-size:13px}
+.vx-btn{position:absolute;left:6px;bottom:6px;z-index:5;width:30px;height:30px;border-radius:50%;border:none;
+  background:#00b8d9;color:#fff;font-size:15px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);line-height:30px;padding:0}
+.vx-btn.on{background:#e74c3c;animation:vxPulse 1s infinite}
+@keyframes vxPulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.6)}50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}}
+.vx-live{color:#999;font-size:12px;min-height:0;margin-top:2px}
+@media print{.vx-btn,.vx-live{display:none!important}}
+</style>
+<script>
+(function () {
+  "use strict";
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { console.warn("[Voice] المتصفح لا يدعم التعرف على الكلام — استخدم Chrome أو Edge"); return; }
+
+  /* الحقول: كل textarea + أي input عليه data-voice — واستثناء ما عليه data-novoice */
+  var SEL = 'textarea:not([data-novoice]), input[data-voice]';
+
+  /* أوامر صوتية للترقيم */
+  var CMD = [[/[ \t]*(سطر جديد|فقرة جديدة)[ \t]*/g, "\n"], [/[ \t]*فاصلة[ \t]*/g, "، "],
+             [/[ \t]*(نقطة|نقطه)(?=\s|$)[ \t]*/g, ". "], [/[ \t]*علامة استفهام[ \t]*/g, "؟ "]];
+  function tidy(t) { return t.replace(/ +\n/g, "\n").replace(/ +$/, ""); }
+  function clean(t) { CMD.forEach(function (c) { t = t.replace(c[0], c[1]); }); return t; }
+
+  var rec = null, cur = null;   /* cur = { el, btn, live } */
+
+  function insert(el, text) {
+    var v = el.value, s = el.selectionStart != null ? el.selectionStart : v.length,
+        e = el.selectionEnd != null ? el.selectionEnd : v.length;
+    if (document.activeElement !== el) { s = e = v.length; }
+    var before = v.slice(0, s), sep = (before && !/[\s\n]$/.test(before) && !/^[\n،.؟]/.test(text)) ? " " : "";
+    el.value = before + sep + text + v.slice(e);
+    var p = (before + sep + text).length;
+    try { el.setSelectionRange(p, p); } catch (x) {}
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function stop() {
+    if (rec) { try { rec.stop(); } catch (x) {} }
+  }
+
+  function start(el, btn, live) {
+    if (cur) { var same = cur.el === el; stop(); if (same) return; }
+    rec = new SR();
+    rec.lang = "ar-OM";
+    rec.continuous = true;
+    rec.interimResults = true;
+    cur = { el: el, btn: btn, live: live };
+    btn.classList.add("on"); btn.textContent = "⏹"; btn.title = "إيقاف التسجيل";
+    rec.onresult = function (ev) {
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) insert(el, tidy(clean(t.trim())));
+        else interim += t;
+      }
+      live.textContent = interim ? "🎤 " + interim : "";
+    };
+    rec.onerror = function (ev) {
+      var m = { "not-allowed": "⛔ لم يُسمح باستخدام الميكروفون — فعّله من إعدادات المتصفح",
+                "service-not-allowed": "⛔ لم يُسمح باستخدام الميكروفون — فعّله من إعدادات المتصفح",
+                "network": "⚠️ الكتابة بالصوت تحتاج اتصالاً بالإنترنت",
+                "audio-capture": "⚠️ لا يوجد ميكروفون متصل" }[ev.error];
+      if (m && window.showToast) showToast(m, "error");
+    };
+    rec.onend = function () {
+      btn.classList.remove("on"); btn.textContent = "🎤"; btn.title = "الكتابة بالصوت";
+      live.textContent = ""; if (cur && cur.el === el) cur = null; rec = null;
+    };
+    if (document.activeElement !== el) {   /* المؤشر في آخر النص إن لم يكن الطبيب داخل الحقل */
+      el.focus(); var L = el.value.length; try { el.setSelectionRange(L, L); } catch (x) {}
+    }
+    try { rec.start(); } catch (x) { rec.onend(); }
+  }
+
+  /* الحقول في صفحات مخفية تُجهَّز عند ظهورها أول مرة — لقياس عرضها الحقيقي */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting || x.target.offsetWidth) { io.unobserve(x.target); attach(x.target); } });
+  });
+
+  function attach(el) {
+    if (el._vx || el.readOnly || el.disabled) return;
+    if (!el.offsetWidth) { io.observe(el); return; }
+    el._vx = true;
+    var wrap = document.createElement("span"), par = el.parentNode;
+    var full = el.offsetWidth >= (par.clientWidth || 1) * 0.9;   /* الحقل يملأ عرض حاويته */
+    wrap.className = "vx-wrap" + (full ? " full" : "") + (el.tagName === "INPUT" ? " one" : "");
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(el);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "vx-btn"; btn.textContent = "🎤"; btn.title = "الكتابة بالصوت";
+    var live = document.createElement("div"); live.className = "vx-live";
+    wrap.appendChild(btn); wrap.parentNode.insertBefore(live, wrap.nextSibling);
+    btn.addEventListener("mousedown", function (e) { e.preventDefault(); });   /* لا يسرق المؤشر من الحقل */
+    btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); start(el, btn, live); });
+    el.style.paddingLeft = "42px";
+    if (full) { el.style.width = "100%"; el.style.boxSizing = "border-box"; }
+  }
+
+  function scan(root) {
+    if (root.matches && root.matches(SEL)) attach(root);
+    if (root.querySelectorAll) root.querySelectorAll(SEL).forEach(attach);
+  }
+  scan(document);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
+    if (cur && !document.body.contains(cur.el)) stop();   /* أُغلقت النافذة أثناء التسجيل */
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("app:logout", stop);
+})();
+</script>                           
 </body>
 </html>
