@@ -4776,7 +4776,7 @@ async function lDoLogout() {
         <div>المُـديـريـة العـامـة للثـروة الحَيَوانيـة</div>
       </div>
       <div class="pa-header-center">
-        <img src="https://dlivsidtmmtvrqhtxmlu.supabase.co/storage/v1/object/public/assets/bg/MAWFR.png" class="pa-logo" alt="شعار سلطنة عمان">
+        <img src="https://drive.google.com/thumbnail?id=1nLjdSu4S3f8B4RVsUBBY2tDAIr6VCAUI&sz=w1000" class="pa-logo" alt="شعار سلطنة عمان">
         <div class="pa-form-title">استمارة العينات</div>
         <div class="pa-form-title">Animal Specimen Submission Form</div>
         <div class="pa-form-title">المختبر المركزي للصحة الحيوانية</div>
@@ -5361,8 +5361,8 @@ function dim_printTable() {
 #treatment > .top-bar input{width:200px;border:0;border-radius:8px;padding:8px 10px;font-weight:bold;
   font-size:15px !important;text-align:center}
 #treatment .main-container.tr-layout{max-width:1400px;margin:0 auto}
-#treatment .tr-layout .right-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
-  grid-template-areas:"breeder visit animals" "diag diag diag" "fin fin fin" "actions actions actions" "daily daily daily"}
+#treatment .tr-layout .right-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+  grid-template-areas:"breeder breeder" "visit animals" "diag diag" "fin fin" "actions actions" "daily daily"}
 #treatment .tr-c-breeder{grid-area:breeder;--trc:#00b8d9}
 #treatment .tr-c-visit  {grid-area:visit;  --trc:#6c5ce7}
 #treatment .tr-c-animals{grid-area:animals;--trc:#2bb673}
@@ -5396,9 +5396,9 @@ function dim_printTable() {
 /* التشخيص والأدوية */
 /* البنود العلاجية: [# | نوع الحيوان | العدد | التشخيص] + [الدواء | الكمية | ➕] */
 #treatment .tr-dx-head,#treatment .tr-dx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
-#treatment .tr-dx-hd,#treatment .diagnosis-row{display:grid;grid-template-columns:24px minmax(0,1.1fr) 72px minmax(0,2fr);
+#treatment .tr-dx-hd,#treatment .diagnosis-row{display:grid;grid-template-columns:24px minmax(0,1.1fr) 72px minmax(0,2fr) 24px;
   gap:6px;align-items:center}
-#treatment .tr-dx-hr,#treatment .drug-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 34px;
+#treatment .tr-dx-hr,#treatment .drug-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 34px 24px;
   gap:6px;align-items:center;margin:0 0 7px}
 #treatment .tr-dx-head{font-size:11px;font-weight:bold;color:#7a959e;margin-bottom:4px}
 #treatment .diagnosis-row .tr-num{order:0}
@@ -5414,6 +5414,22 @@ function dim_printTable() {
   font-weight:bold;display:flex;align-items:center;justify-content:center}
 #treatment .tr-add-drug{height:32px;border:1px dashed #e67e22;background:#fff8f1;color:#e67e22;border-radius:8px;
   cursor:pointer;font-size:13px;padding:0}
+#treatment .tr-dx-notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+#treatment .tr-dx-notes .tr-field{margin:0}
+@media (max-width:900px){ #treatment .tr-dx-notes{grid-template-columns:minmax(0,1fr)} }
+/* زر الحذف ✕ — لا يظهر في البند الأول ولا في أول دواء */
+#treatment .tr-del{width:24px;height:24px;padding:0;border:1px solid #f1c4c4;background:#fff5f5;color:#d64545;
+  border-radius:50%;font-size:12px;line-height:1;cursor:pointer}
+#treatment .tr-del:hover{background:#d64545;color:#fff}
+#treatment .diagnosis-row .tr-dx-del{order:3}
+#treatment #tr_dxList .tr-dx:first-child .tr-dx-del,
+#treatment .tr-dx-drugs .drug-row:first-child .tr-del{visibility:hidden}
+#treatment .tr-colpanel{flex-wrap:wrap;gap:6px 14px;background:#f8fbfc;border:1px dashed #cfe0e5;border-radius:8px;
+  padding:8px 10px;margin:6px 0;font-size:12px}
+#treatment .tr-colpanel label{display:flex;gap:4px;align-items:center;cursor:pointer;white-space:nowrap}
+#treatment .tr-colpanel input{width:auto !important;margin:0}
+#treatment .tr-colall{border:1px solid #9b59b6;background:#fff;color:#9b59b6;border-radius:6px;padding:2px 10px;
+  font-size:12px;font-weight:bold;cursor:pointer}
 #treatment .tr-add-dx{background:none;border:1px dashed var(--trc);color:var(--trc);border-radius:8px;
   padding:5px 14px;font-size:12px;font-weight:bold;cursor:pointer}
 @media (max-width:900px){
@@ -5427,6 +5443,12 @@ function dim_printTable() {
 #treatment .tr-animal{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f6fbf8;
   border:1px solid #d9efe2;border-radius:8px;padding:5px 8px;cursor:text;font-weight:bold;font-size:12.5px;color:#2b5a3d}
 #treatment .tr-animal input{width:64px !important;text-align:center;padding:5px !important}
+#treatment .tr-anm-sum{display:flex;flex-wrap:wrap;gap:8px;min-height:34px;align-items:center}
+#treatment .tr-anm-chip{background:#f6fbf8;border:1px solid #d9efe2;border-radius:20px;padding:5px 12px;
+  font-weight:bold;font-size:13px;color:#2b5a3d}
+#treatment .tr-anm-chip b{color:#1d6f42;margin-right:4px;font-size:14px}
+#treatment .tr-anm-tot{width:100%;font-size:12px;color:#5d7c86;font-weight:bold}
+#treatment .tr-anm-empty{font-size:12px;color:#9ab0b7}
 #treatment .tr-animal input[readonly]{background:#eef3f5 !important;color:#3d5a63;cursor:not-allowed}
 
 /* المالية */
@@ -5481,11 +5503,23 @@ function dim_printTable() {
   #treatment .tr-agroup:last-child{border-bottom:0;padding-bottom:0}
     #treatment .tr-b{width:100%;text-align:center;white-space:normal;-webkit-text-stroke:.3px currentColor}
   #treatment .tr-layout .right-panel{
-    grid-template-areas:"breeder visit animals" "diag diag diag" "fin fin fin" "daily daily daily"}
+    grid-template-areas:"breeder breeder" "visit animals" "diag diag" "fin fin" "daily daily"}
 }
 @media (min-width:701px) and (max-width:1100px){
   #treatment .tr-layout .right-panel{
-    grid-template-areas:"breeder visit" "diag diag" "animals animals" "fin fin" "daily daily"}
+    grid-template-areas:"breeder breeder" "visit animals" "diag diag" "fin fin" "daily daily"}
+}
+
+/* ═══ بيانات المربي: بطاقة عريضة بحقول أفقية (مثل البنود العلاجية) ═══ */
+@media (min-width:701px){
+  #treatment .tr-c-breeder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;align-content:start}
+  #treatment .tr-c-breeder > :not(.tr-field):not(.tr-2col){grid-column:1/-1}
+  #treatment .tr-c-breeder .tr-2col{display:contents}
+  #treatment .tr-c-breeder .tr-field:has(#tr_nameInput){grid-column:span 2}
+}
+@media (min-width:1101px){
+  #treatment .tr-c-breeder{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr)}
+  #treatment .tr-c-breeder .tr-field:has(#tr_nameInput){grid-column:auto}
 }
 
 /* غطاء يخفي المحتوى عند مروره فوق الشريط */
@@ -5585,7 +5619,8 @@ function dim_printTable() {
   <!-- ٣) عدد الحيوانات -->
   <div class="card tr-card tr-c-animals">
     <h3><span class="tr-step">3</span>🐄 عدد الحيوانات المعالجة</h3>
-    <div class="tr-animals">
+    <div id="tr_animalsSummary" class="tr-anm-sum"></div>
+    <div class="tr-animals" style="display:none">
       <script>formRows(8, function (i) {
         var a = FORM_ANIMALS[i - 1];
         return '<label class="tr-animal"><span>' + a[1] + '</span>' +
@@ -5608,6 +5643,7 @@ function dim_printTable() {
         '<input list="tr_diseaseList" class="tr-dx-dz"' + (i === 1 ? ' id="tr_diseaseInput"' : '') + ' placeholder="التشخيص">' +
         '<input list="tr_typeListFixed" class="tr-dx-ty" placeholder="نوع الحيوان">' +
         '<input type="number" min="0" class="tr-dx-ct" placeholder="العدد">' +
+        '<button type="button" class="tr-del tr-dx-del" title="حذف هذا التشخيص وأدويته" onclick="trDelDx(this)">✕</button>' +
         '<button type="button" class="tr-dx-same" data-other="0" style="display:none" onclick="trToggleSame(this)"></button></div>';
     }
     function trDrugRowHtml() {
@@ -5615,10 +5651,20 @@ function dim_printTable() {
         '<input list="tr_drugList" class="tr_drug-input" dir="auto" placeholder="الدواء">' +
         '<input type="number" class="tr_drug-qty" placeholder="الكمية">' +
         '<button type="button" class="tr-add-drug" title="إضافة دواء لهذا التشخيص" ' +
-        'onclick="trAddDrug(this.closest(\'.tr-dx\'), true)">➕</button></div>';
+        'onclick="trAddDrug(this.closest(\'.tr-dx\'), true)">➕</button>' +
+        '<button type="button" class="tr-del" title="حذف هذا الدواء" onclick="trDelDrug(this)">✕</button></div>';
     }
     function trDxBox() { return document.getElementById("tr_dxList"); }
     /* إضافة دواء تحت تشخيص معيّن */
+    /* حذف دواء / حذف بند كامل مع أدويته */
+    function trDelDrug(btn) { btn.closest(".drug-row").remove(); }
+    function trDelDx(btn) {
+      btn.closest(".tr-dx").remove();
+      document.querySelectorAll("#tr_dxList .tr-dx").forEach(function (dx, i) {
+        dx.querySelector(".tr-num").textContent = i + 1;
+      });
+      trSyncAnimals({});   /* إعادة حساب عدد الحيوانات */
+    }
     function trAddDrug(dx, focus) {
       var list = dx.querySelector(".tr-dx-drugs");
       list.insertAdjacentHTML("beforeend", trDrugRowHtml());
@@ -5713,6 +5759,23 @@ function dim_printTable() {
         var v = m[a[0]] ? String(m[a[0]]) : "";
         if (el.value !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
       });
+      trRenderAnimals();
+    }
+    /* ملخص عدد الحيوانات المعالجة — يقرأ الحقول المخفية tr_animal_* */
+    function trRenderAnimals() {
+      var box = document.getElementById("tr_animalsSummary");
+      if (!box) return;
+      var h = "", tot = 0;
+      FORM_ANIMALS.forEach(function (a) {
+        var el = document.getElementById("tr_animal_" + a[0]), n = el ? parseInt(el.value, 10) || 0 : 0;
+        if (!n) return;
+        if (a[0] !== "poultry") tot += n;
+        h += '<span class="tr-anm-chip">' + a[1] + ' <b>' + n + '</b></span>';
+      });
+      box.innerHTML = h
+        ? h + '<span class="tr-anm-tot">الإجمالي (عدا الدواجن): ' + tot + '</span>'
+        : '<span class="tr-anm-empty">— تظهر هنا تلقائياً من البنود العلاجية</span>';
+      if (window.trRxStatus) trRxStatus();   /* حالة الوصفة بعد التعبئة/المسح */
     }
     function trToggleSame(btn) {
       btn.dataset.other = btn.dataset.other === "1" ? "0" : "1";
@@ -5726,6 +5789,7 @@ function dim_printTable() {
       });
       document.querySelectorAll("#treatment .tr-dx-same").forEach(function (b) { b.dataset.other = "0"; });
       trRenderSame(trReadRows());
+      setTimeout(trRenderAnimals, 0);   /* بعد انتهاء المسح/التعبئة */
     }
     /* عند فتح حالة: يُستنتج اختيار «نفس/أخرى» من الأعداد المحفوظة.
        إن تعذّر (حالات قديمة) تُعرض الأعداد كما حُفظت حتى يُعدَّل أي بند */
@@ -5749,6 +5813,7 @@ function dim_printTable() {
       });
       window._trAnimalsKeep = !ok;
       trRenderSame(trReadRows());
+      trRenderAnimals();
     }
     </script>
     <div class="tr-dx-head">
@@ -5764,6 +5829,314 @@ function dim_printTable() {
       });
     </script>
     <button type="button" class="tr-add-dx" onclick="trAddDx(true)">➕ إضافة تشخيص</button>
+    <div class="tr-dx-notes">
+      <div class="tr-field"><label for="tr_diagDesc">📝 وصف تشخيص المرض</label>
+        <textarea id="tr_diagDesc" placeholder="الأعراض والملاحظات السريرية..."></textarea></div>
+      <div class="tr-field"><label>📋 الوصفة العلاجية</label>
+        <textarea id="tr_prescription" style="display:none"></textarea>
+        <button type="button" class="tr-rx-btn" onclick="trRxOpen()">📋 فتح الوصفة العلاجية</button>
+        <span id="tr_rxStatus" class="tr-hint"></span></div>
+      <style>
+      .tr-rx-btn{width:100%;padding:12px;border:1px dashed #6c5ce7;background:#f6f4ff;color:#5541d8;border-radius:8px;
+        font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit}
+      #trRxModal{position:fixed;inset:0;background:rgba(0,40,60,.45);z-index:9999;overflow:auto;padding:24px 12px;direction:rtl}
+      #trRxModal .rx-box{background:#fff;border-radius:14px;max-width:1100px;margin:auto;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden}
+      #trRxModal .rx-hd{background:linear-gradient(135deg,#004e66,#0097b8);color:#fff;padding:12px 18px;display:flex;
+        justify-content:space-between;align-items:center;font-weight:bold;font-size:16px}
+      #trRxModal .rx-x{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer}
+      #trRxModal .rx-bd{padding:14px 18px}
+      #trRxModal .rx-sec{border:1px solid #e3edf0;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+      #trRxModal h4{margin:0 0 8px;color:#004e66;font-size:14px}
+      #trRxModal .rx-n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0097b8;color:#fff;font-size:11px;
+        align-items:center;justify-content:center;margin-left:6px}
+      #trRxModal .rx-tag{font-size:10.5px;color:#0097b8;font-weight:normal;margin-right:6px}
+      #trRxModal .rx-auto{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+      #trRxModal .rx-f label{display:block;font-size:11px;color:#7a959e;font-weight:bold;margin-bottom:3px}
+      #trRxModal .rx-f div{background:#eef3f5;border-radius:7px;padding:7px 9px;font-size:13px;color:#2d4a52;min-height:17px}
+      #trRxModal table{width:100%;border-collapse:collapse;font-size:12.5px}
+      #trRxModal th{background:#f4f8fa;color:#4d6b74;font-size:11.5px;padding:6px;border:1px solid #e3edf0}
+      #trRxModal td{border:1px solid #e3edf0;padding:4px}
+      #trRxModal td.a{background:#eef3f5;font-weight:bold;color:#2d4a52;padding:6px 8px}
+      #trRxModal input,#trRxModal select,#trRxModal textarea{width:100%;box-sizing:border-box;border:1px solid #d5e3e8;border-radius:6px;
+        padding:5px 7px;font-family:inherit;font-size:12.5px}
+      #trRxModal textarea{min-height:46px}
+      #trRxModal .rx-empty{color:#9ab0b7;font-size:12px;padding:6px}
+      #trRxModal tr.rx-ext td{background:#fff8f1}
+      #trRxModal .rx-choose{max-width:620px;margin-top:8vh}
+      #trRxModal .rx-ch{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 0 10px}
+      #trRxModal .rx-ch button{border:2px solid #0097b8;background:#f2fbfd;border-radius:12px;padding:20px 14px;cursor:pointer;
+        font-family:inherit;text-align:center;display:flex;flex-direction:column;gap:8px}
+      #trRxModal .rx-ch button.ext{border-color:#e67e22;background:#fff8f1}
+      #trRxModal .rx-ch b{font-size:17px;color:#004e66}#trRxModal .rx-ch .ext b{color:#b85d0d}
+      #trRxModal .rx-ch span{font-size:12px;color:#5d7c86;line-height:1.6}
+      #trRxModal .rx-sw{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:16px;
+        padding:4px 12px;font-size:12px;font-family:inherit;cursor:pointer;margin-left:8px}
+      #trRxModal .rx-add{margin-top:8px;border:1px dashed #e67e22;background:#fff8f1;color:#b85d0d;border-radius:8px;
+        padding:6px 14px;font-weight:bold;font-size:12.5px;cursor:pointer;font-family:inherit}
+      #trRxModal .rx-del{width:24px;height:24px;padding:0;border:1px solid #f1c4c4;background:#fff5f5;color:#d64545;
+        border-radius:50%;font-size:12px;cursor:pointer}
+      #trRxModal .rx-ft{display:flex;gap:10px;justify-content:center;padding:6px 0 14px;flex-wrap:wrap}
+      #trRxModal .rx-b{border:0;border-radius:8px;padding:9px 20px;color:#fff;font-weight:bold;font-family:inherit;font-size:13px;cursor:pointer}
+      @media (max-width:800px){ #trRxModal .rx-auto{grid-template-columns:repeat(2,minmax(0,1fr))} #trRxModal .rx-tblw{overflow-x:auto} }
+      </style>
+      <script>
+      /* ═══ الوصفة العلاجية — تُحفظ داخل tr_prescription (JSON) فتُحفظ مع الحالة كالمعتاد ═══ */
+      var TR_RX_LOGO = "https://dlivsidtmmtvrqhtxmlu.supabase.co/storage/v1/object/public/assets/bg/1793482690838.jpg";   /* شعار الوزارة — فارغ = بدون شعار */
+      var TR_RX_ROUTES = ["عضلي", "وريدي", "تحت الجلد", "فموي", "موضعي", "داخل الضرع", "داخل الرحم", "صب على الظهر"];
+
+      function trRxRouteOpts(sel) {
+        return '<option value=""></option>' + TR_RX_ROUTES.map(function (r) {
+          return '<option' + (sel === r ? " selected" : "") + '>' + r + '</option>';
+        }).join("");
+      }
+      /* صف دواء يدوي (وصفة خارجية) — الاسم والكمية يكتبهما الطبيب */
+      function trRxExtRow(d) {
+        d = d || {};
+        function i(k, ph, extra) { return '<input data-k="' + k + '"' + (extra || "") + ' value="' + trRxEsc(d[k] || "") + '" placeholder="' + ph + '">'; }
+        return '<tr data-x="1" class="rx-ext"><td>' + i("name", "اسم الدواء (خارجي)", ' list="tr_drugList" dir="auto"') + '</td>' +
+          '<td>' + i("qty", "الكمية") + '</td><td>' + i("dose", "مثال: 1 مل / 10 كجم") + '</td>' +
+          '<td><select data-k="route">' + trRxRouteOpts(d.route) + '</select></td>' +
+          '<td>' + i("freq", "مثال: مرة يومياً") + '</td><td>' + i("dur", "مثال: 3 أيام") + '</td>' +
+          '<td>' + i("meat", "يوم") + '</td><td>' + i("milk", "يوم") + '</td>' +
+          '<td><button type="button" class="rx-del" title="حذف" onclick="this.closest(\'tr\').remove()">✕</button></td></tr>';
+      }
+      function trRxAddExt() {
+        var tb = document.getElementById("trRxDrugs"); if (!tb) return;
+        tb.insertAdjacentHTML("beforeend", trRxExtRow());
+        tb.lastElementChild.querySelector("input").focus();
+      }
+      function trRxParse(s) {
+        s = String(s || "").trim();
+        if (s.charAt(0) === "{") { try { var o = JSON.parse(s); if (o && o.v) return o; } catch (e) {} }
+        return { v: 1, animals: {}, drugs: [], notes: s };          /* نص قديم = تعليمات عامة */
+      }
+      function trRxVal(id) { var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; }
+      function trRxEsc(s) { return window.escHtml ? escHtml(s == null ? "" : String(s)) : String(s == null ? "" : s); }
+
+      /* ما في النموذج الآن: الحيوانات من الملخص، والأدوية من البنود */
+      function trRxCurrent() {
+        var animals = [], drugs = [];
+        FORM_ANIMALS.forEach(function (a) {
+          var n = parseInt(trRxVal("tr_animal_" + a[0]), 10) || 0;
+          if (n) animals.push({ key: a[1].replace(/^\S+\s/, ""), label: a[1], n: n });
+        });
+        var seen = {};
+        document.querySelectorAll("#treatment .drug-row").forEach(function (r) {
+          var name = String(r.querySelector(".tr_drug-input").value || "").trim();
+          if (!name) return;
+          seen[name] = (seen[name] || 0) + 1;
+          drugs.push({ key: name + "#" + seen[name], name: name, qty: String(r.querySelector(".tr_drug-qty").value || "").trim() });
+        });
+        return { animals: animals, drugs: drugs };
+      }
+      function trRxHead() {
+        var p = window._sbProfile || {}, w = (p.wilayat && p.wilayat.name) || "";
+        return {
+          doctor: p.full_name || p.username || window._currentUser || "",
+          clinic: !w ? "العيادة البيطرية" : (/عيادة/.test(w) ? w : "العيادة البيطرية بولاية " + w),
+          owner: trRxVal("tr_nameInput"), phone: trRxVal("tr_phoneInput"),
+          possession: trRxVal("tr_possessionInput"), region: trRxVal("tr_regionInput"),
+          date: trRxVal("tr_financialDate"), caseNo: trRxVal("tr_caseNumber")
+        };
+      }
+
+      /* فتح الوصفة: إن لم تُكتب بعد يظهر اختيار داخلية/خارجية، وإلا تُفتح بنوعها المحفوظ */
+      function trRxOpen() {
+        var v = trRxVal("tr_prescription");
+        if (v) return trRxOpenMode(trRxParse(v).type || "int");
+        var old = document.getElementById("trRxModal"); if (old) old.remove();
+        var m = document.createElement("div");
+        m.id = "trRxModal";
+        m.innerHTML = '<div class="rx-box rx-choose"><div class="rx-hd"><span>📋 نوع الوصفة العلاجية</span>' +
+          '<button type="button" class="rx-x" onclick="trRxClose()">✕</button></div><div class="rx-bd"><div class="rx-ch">' +
+          '<button type="button" onclick="trRxOpenMode(\'int\')"><b>🏥 وصفة داخلية</b><span>الأدوية المصروفة من العيادة — تُجلب تلقائياً من البنود العلاجية</span></button>' +
+          '<button type="button" class="ext" onclick="trRxOpenMode(\'ext\')"><b>🧾 وصفة خارجية</b><span>كل البيانات تُجلب تلقائياً ماعدا الأدوية — تُضاف يدوياً</span></button>' +
+          '</div></div></div>';
+        document.body.appendChild(m);
+      }
+      /* تغيير نوع الوصفة من داخل النافذة */
+      function trRxSwitch(mode) {
+        trRxSave(false);
+        var o = trRxParse(trRxVal("tr_prescription")); o.type = mode;
+        document.getElementById("tr_prescription").value = JSON.stringify(o);
+        trRxOpenMode(mode);
+      }
+      function trRxOpenMode(mode) {
+        var old = document.getElementById("trRxModal"); if (old) old.remove();
+        var cur = trRxCurrent(), h = trRxHead(), saved = trRxParse(trRxVal("tr_prescription")), ext = mode === "ext";
+        var savedDrug = {};
+        (saved.drugs || []).forEach(function (d) { savedDrug[d.key || d.name] = d; });
+        function inp(k, v, ph) { return '<input data-k="' + k + '" value="' + trRxEsc(v || "") + '" placeholder="' + (ph || "") + '">'; }
+        function auto(lbl, v) { return '<div class="rx-f"><label>' + lbl + '</label><div>' + trRxEsc(v) + '</div></div>'; }
+
+        var aRows = cur.animals.map(function (a) {
+          var s = (saved.animals || {})[a.key] || {};
+          return '<tr data-a="' + trRxEsc(a.key) + '"><td class="a">' + trRxEsc(a.label) + '</td><td class="a">' + a.n + '</td>' +
+            '<td>' + inp("breed", s.breed, "مثال: ظفاري") + '</td><td>' + inp("age", s.age, "مثال: سنتان") + '</td>' +
+            '<td>' + inp("weight", s.weight, "كجم") + '</td></tr>';
+        }).join("");
+        var dRows = cur.drugs.map(function (d) {
+          var s = savedDrug[d.key] || savedDrug[d.name] || {};
+          return '<tr data-d="' + trRxEsc(d.key) + '"><td class="a" dir="auto">' + trRxEsc(d.name) + '</td><td class="a">' + trRxEsc(d.qty) + '</td>' +
+            '<td>' + inp("dose", s.dose, "مثال: 1 مل / 10 كجم") + '</td>' +
+            '<td><select data-k="route">' + trRxRouteOpts(s.route) + '</select></td>' +
+            '<td>' + inp("freq", s.freq, "مثال: مرة يومياً") + '</td><td>' + inp("dur", s.dur, "مثال: 3 أيام") + '</td>' +
+            '<td>' + inp("meat", s.meat, "يوم") + '</td><td>' + inp("milk", s.milk, "يوم") + '</td><td></td></tr>';
+        }).join("");
+        var xRows = (saved.drugs || []).filter(function (d) { return d.ext; }).map(trRxExtRow).join("");
+        if (ext) { dRows = ""; if (!xRows) xRows = trRxExtRow(); } else xRows = "";
+
+        var m = document.createElement("div");
+        m.id = "trRxModal";
+        m.dataset.mode = mode;
+        m.innerHTML = '<div class="rx-box"><div class="rx-hd"><span>📋 ' + (ext ? "وصفة خارجية" : "وصفة داخلية") +
+          (h.caseNo ? " — الحالة رقم " + trRxEsc(h.caseNo) : "") + '</span><span>' +
+          '<button type="button" class="rx-sw" onclick="trRxSwitch(\'' + (ext ? "int" : "ext") + '\')">🔄 تحويل إلى ' +
+          (ext ? "وصفة داخلية" : "وصفة خارجية") + '</button>' +
+          '<button type="button" class="rx-x" onclick="trRxClose()">✕</button></span></div><div class="rx-bd">' +
+          '<div class="rx-sec"><h4><span class="rx-n">1</span>بيانات الطبيب والمالك <span class="rx-tag">🔒 تلقائياً</span></h4><div class="rx-auto">' +
+            auto("الطبيب", h.doctor) + auto("اسم المالك", h.owner) + auto("الهاتف", h.phone) +
+            auto("رقم الحيازة", h.possession) + auto("المنطقة", h.region) + auto("التاريخ", h.date) + '</div></div>' +
+          '<div class="rx-sec"><h4><span class="rx-n">2</span>معلومات الحيوان <span class="rx-tag">🔒 النوع والعدد من البنود العلاجية</span></h4>' +
+            (aRows ? '<div class="rx-tblw"><table><tr><th style="width:16%">نوع الحيوان</th><th style="width:10%">العدد</th><th>السلالة</th>' +
+              '<th style="width:16%">العمر</th><th style="width:16%">الوزن التقريبي (كجم)</th></tr>' + aRows + '</table></div>'
+             : '<div class="rx-empty">أدخل نوع الحيوان والعدد في البنود العلاجية أولاً</div>') + '</div>' +
+          '<div class="rx-sec"><h4><span class="rx-n">3</span>تفاصيل الدواء + <span class="rx-n">4</span>تعليمات الاستخدام + ' +
+            '<span class="rx-n">5</span>فترة السحب <span class="rx-tag">' +
+            (ext ? "✍️ الأدوية تُكتب يدوياً (من خارج العيادة)" : "🔒 الدواء والكمية من البنود العلاجية") + '</span></h4>' +
+            '<div class="rx-tblw"><table><thead><tr><th style="width:19%">الدواء</th><th style="width:7%">الكمية</th><th style="width:12%">الجرعة</th>' +
+              '<th style="width:12%">طريقة الإعطاء</th><th style="width:12%">عدد المرات</th><th style="width:10%">المدة</th>' +
+              '<th style="width:8%">سحب اللحم (يوم)</th><th style="width:8%">سحب الحليب (يوم)</th><th style="width:30px"></th></tr></thead>' +
+              '<tbody id="trRxDrugs">' + dRows + xRows + '</tbody></table></div>' +
+            (ext ? '<button type="button" class="rx-add" onclick="trRxAddExt()">➕ إضافة دواء</button>'
+                 : (dRows ? "" : '<div class="rx-empty">لا توجد أدوية في البنود العلاجية — للوصفة الخارجية اضغط «🔄 تحويل إلى وصفة خارجية»</div>')) +
+            '<div class="rx-f" style="margin-top:8px"><label>تعليمات عامة للمالك</label><textarea id="trRxNotes">' + trRxEsc(saved.notes || "") + '</textarea></div></div>' +
+          '<div class="rx-ft"><button type="button" class="rx-b" style="background:#1d6f42" onclick="trRxSave(true)">✔️ اعتماد الوصفة</button>' +
+            '<button type="button" class="rx-b" style="background:#6c5ce7" onclick="trRxSave(false);trRxPrint()">🖨️ طباعة</button>' +
+            '<button type="button" class="rx-b" style="background:#95a5a6" onclick="trRxClose()">إغلاق</button></div></div></div>';
+        document.body.appendChild(m);
+      }
+      function trRxClose() { var m = document.getElementById("trRxModal"); if (m) m.remove(); }
+
+      /* حفظ ما في النافذة داخل الحقل المخفي */
+      function trRxSave(close) {
+        var m = document.getElementById("trRxModal"); if (!m) return;
+        if (!m.querySelector("#trRxNotes")) return;          /* نافذة الاختيار — لا شيء للحفظ */
+        var o = { v: 1, type: m.dataset.mode || "int", animals: {}, drugs: [],
+                  notes: String((m.querySelector("#trRxNotes") || {}).value || "").trim() };
+        m.querySelectorAll("tr[data-a]").forEach(function (tr) {
+          var a = {}; tr.querySelectorAll("[data-k]").forEach(function (el) { a[el.dataset.k] = el.value.trim(); });
+          o.animals[tr.dataset.a] = a;
+        });
+        m.querySelectorAll("tr[data-d]").forEach(function (tr) {
+          var d = { key: tr.dataset.d, name: tr.dataset.d.replace(/#\d+$/, ""), qty: tr.children[1].textContent };
+          tr.querySelectorAll("[data-k]").forEach(function (el) { d[el.dataset.k] = el.value.trim(); });
+          o.drugs.push(d);
+        });
+        m.querySelectorAll("tr[data-x]").forEach(function (tr, i) {
+          var d = { ext: true, key: "x#" + (i + 1) };
+          tr.querySelectorAll("[data-k]").forEach(function (el) { d[el.dataset.k] = el.value.trim(); });
+          if (d.name) o.drugs.push(d);
+        });
+        var has = o.type === "ext" || o.notes || o.drugs.some(function (d) { return d.ext || d.dose || d.route || d.freq || d.dur || d.meat || d.milk; }) ||
+                  Object.keys(o.animals).some(function (k) { var a = o.animals[k]; return a.breed || a.age || a.weight; });
+        document.getElementById("tr_prescription").value = has ? JSON.stringify(o) : "";
+        trRxStatus();
+        if (close) {
+          trRxClose();
+          if (window.trshowMessage) trshowMessage("✔️ تم اعتماد الوصفة — اضغط «حفظ» أو «تحديث» لحفظها مع الحالة", false);
+        }
+      }
+      function trRxStatus() {
+        var el = document.getElementById("tr_rxStatus"); if (!el) return;
+        var v = trRxVal("tr_prescription");
+        if (!v) { el.textContent = "لم تُكتب الوصفة بعد"; return; }
+        var o = trRxParse(v);
+        var k = (o.drugs || []).length;
+        el.textContent = "✔️ " + (o.type === "ext" ? "وصفة خارجية" : "وصفة داخلية") + " مكتوبة" + (k ? " — " + (k === 1 ? "دواء واحد" : k === 2 ? "دواءان" : k + (k <= 10 ? " أدوية" : " دواء")) : "");
+      }
+
+      /* ملخص نصي للوصفة — يُستخدم في جدول البحث */
+      function trRxSummary(s) {
+        if (!s) return "";
+        var o = trRxParse(s), parts = [];
+        (o.drugs || []).forEach(function (d) {
+          var x = [d.dose, d.route, d.freq, d.dur].filter(Boolean).join("، ");
+          var w = (d.meat || d.milk) ? " (سحب: لحم " + (d.meat || "—") + " / حليب " + (d.milk || "—") + ")" : "";
+          if (x || w || d.ext) parts.push(d.name + (d.ext && d.qty ? " × " + d.qty : "") + ": " + x + w);
+        });
+        if (o.notes) parts.push(o.notes);
+        return (o.type === "ext" ? "[وصفة خارجية] " : "") + parts.join(" | ");
+      }
+
+      function trRxPrint() {
+        var cur = trRxCurrent(), h = trRxHead(), o = trRxParse(trRxVal("tr_prescription"));
+        var dmap = {}; (o.drugs || []).forEach(function (d) { dmap[d.key || d.name] = d; });
+        var isExt = o.type === "ext";
+        var drugs = isExt ? (o.drugs || []).filter(function (d) { return d.ext; })
+          : cur.drugs.map(function (d) { return Object.assign({ name: d.name, qty: d.qty }, dmap[d.key] || dmap[d.name] || {}); });
+        function e(x) { return trRxEsc(x || "—"); }
+        function days(x) {
+          if (!x) return "—";
+          var n = Number(x);
+          if (isNaN(n)) return e(x);
+          return e(x) + (n === 2 ? " يومان" : (n >= 3 && n <= 10) ? " أيام" : " يوم");
+        }
+        var aT = cur.animals.map(function (a) {
+          var s = (o.animals || {})[a.key] || {};
+          return "<tr><td>" + e(a.key) + "</td><td>" + a.n + "</td><td>" + e(s.breed) + "</td><td>" + e(s.age) + "</td><td>" +
+                 (s.weight ? e(s.weight) + " كجم" : "—") + "</td></tr>";
+        }).join("");
+        var d3 = "", d4 = "", d5 = "";
+        drugs.forEach(function (d, i) {
+          var nm = '<td class="l"><span dir="auto">' + e(d.name) + "</span>" + "</td>",
+              n = "<td>" + (i + 1) + "</td>";
+          d3 += "<tr>" + n + nm + "<td>" + e(d.qty) + "</td><td>" + e(d.dose) + "</td><td>" + e(d.route) + "</td></tr>";
+          d4 += "<tr>" + n + nm + "<td>" + e(d.freq) + "</td><td>" + e(d.dur) + "</td></tr>";
+          d5 += "<tr>" + n + nm + "<td>" + days(d.meat) + "</td><td>" + days(d.milk) + "</td></tr>";
+        });
+        var css = "body{font-family:Tahoma,Arial;color:#222;margin:0}.pg{padding:18px 26px}" +
+          ".top{text-align:center;border-bottom:3px double #004e66;padding-bottom:8px;margin-bottom:10px}" +
+          ".top img{height:70px;display:block;margin:0 auto 4px}.top div{font-size:13px;color:#444}" +
+          ".top h1{margin:6px 0 0;font-size:21px;color:#004e66}.meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}" +
+          "h3{font-size:14px;background:#eef6f9;color:#004e66;padding:5px 10px;border-right:4px solid #0097b8;margin:10px 0 5px}" +
+          ".g{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:13px;padding:0 6px}.g span{color:#666}" +
+          "table{width:100%;border-collapse:collapse;font-size:12.5px}th{background:#f4f8fa;border:1px solid #c9d6dc;padding:5px}" +
+          "td{border:1px solid #c9d6dc;padding:5px;text-align:center}td.l{text-align:right}" +
+          ".note{font-size:12.5px;border:1px dashed #c9d6dc;padding:6px 10px;border-radius:6px;margin-top:6px}" +
+          ".warn{font-size:12px;color:#a33;margin-top:6px}.sig{display:flex;justify-content:space-between;margin-top:34px;font-size:13px}" +
+          ".sig div{width:40%;text-align:center;border-top:1px solid #888;padding-top:6px}" +
+          "small.x{color:#b85d0d;font-weight:bold}.xn{font-size:12px;color:#b85d0d;margin-top:4px}" +
+          "th,td,h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}";
+        var html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>وصفة علاجية ' + e(h.caseNo) +
+          '</title><style>' + css + '</style></head><body><div class="pg"><div class="top">' +
+          (TR_RX_LOGO ? '<img src="' + TR_RX_LOGO + '" alt="">' : "") +
+          '<div>سلطنة عُمان — وزارة الثروة الزراعية والسمكية وموارد المياه</div>' +
+          '<div>المديرية العامة بمحافظة شمال الباطنة — دائرة الثروة الحيوانية</div><h1>وصفة علاجية بيطرية' + (isExt ? " (خارجية)" : "") + '</h1></div>' +
+          '<div class="meta"><span>رقم الحالة: <b>' + e(h.caseNo) + '</b></span><span>العيادة: <b>' + e(h.clinic) +
+          '</b></span><span>التاريخ: <b>' + e(h.date) + '</b></span></div>' +
+          '<h3>1) بيانات الطبيب والمالك</h3><div class="g"><div><span>الطبيب:</span> <b>' + e(h.doctor) + '</b></div>' +
+          '<div><span>المالك:</span> <b>' + e(h.owner) + '</b></div><div><span>الهاتف:</span> ' + e(h.phone) + '</div>' +
+          '<div><span>رقم الحيازة:</span> ' + e(h.possession) + ' — <span>المنطقة:</span> ' + e(h.region) + '</div></div>' +
+          '<h3>2) معلومات الحيوان</h3><table><tr><th>نوع الحيوان</th><th>العدد</th><th>السلالة</th><th>العمر</th><th>الوزن التقريبي</th></tr>' + aT + '</table>' +
+          '<h3>3) تفاصيل الدواء</h3><table><tr><th>#</th><th>الدواء</th><th>الكمية</th><th>الجرعة</th><th>طريقة الإعطاء</th></tr>' + d3 + '</table>' +
+          (isExt ? '<div class="xn">⚠️ وصفة خارجية: الأدوية أعلاه لا تُصرف من العيادة، ويشتريها المالك من الخارج.</div>' : "") +
+          '<h3>4) تعليمات الاستخدام</h3><table><tr><th>#</th><th>الدواء</th><th>عدد المرات</th><th>المدة</th></tr>' + d4 + '</table>' +
+          (o.notes ? '<div class="note"><b>تعليمات عامة:</b> ' + trRxEsc(o.notes) + '</div>' : "") +
+          '<h3>5) فترة السحب</h3><table><tr><th>#</th><th>الدواء</th><th>اللحم</th><th>الحليب</th></tr>' + d5 + '</table>' +
+          '<div class="warn">⚠️ يُمنع ذبح الحيوان أو استهلاك حليبه قبل انتهاء فترة السحب المذكورة أعلاه.</div>' +
+          '<div class="sig"><div>توقيع الطبيب</div><div>ختم العيادة</div></div></div></body></html>';
+        var w = window.open("", "_blank");
+        if (!w) { if (window.trshowMessage) trshowMessage("⚠️ المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة", true); return; }
+        w.document.open(); w.document.write(html); w.document.close();
+        /* الطباعة بعد تحميل الشعار (أو بعد 4 ثوانٍ كحد أقصى) */
+        var done = false, img = w.document.querySelector("img");
+        function go() { if (done) return; done = true; w.focus(); w.print(); }
+        if (img && !img.complete) { img.onload = img.onerror = function () { setTimeout(go, 150); }; setTimeout(go, 4000); }
+        else setTimeout(go, 400);
+      }
+      </script>
+    </div>
   </div>
 
   <!-- ٦) البيانات المالية والملاحظات -->
@@ -5825,7 +6198,10 @@ function dim_printTable() {
       <button type="button" id="tr_backToMainBtn" class="tr-b tr-b-temp2" onclick="trshowAllCards()">⬅️ رجوع</button>
       <button type="button" id="tr_clearSearchDatesBtn" class="tr-b tr-b-util">🧹 مسح</button>
       <button type="button" class="tr-b exp-xls" onclick="expTable('#tr_searchTable','سجل العلاج','xlsx')">📗 Excel</button>
+      <button type="button" class="tr-b tr-b-util" onclick="trToggleColPanel()">👁️ إظهار/إخفاء الأعمدة</button>
     </div>
+    <div id="tr_colPanel" class="tr-colpanel" style="display:none"></div>
+    <style id="tr_colHideCss"></style>
     <div class="tr-sbar">
       <div class="tr-skw">🔍<input type="text" id="tr_searchKeyword" placeholder="اسم المربي، الهاتف، المرض، رقم الحالة..."></div>
       <label>من تاريخ<input type="date" id="tr_searchStartDate"></label>
@@ -5833,6 +6209,42 @@ function dim_printTable() {
     </div>
     <span id="tr_searchStatus" class="tr-sstatus" style="display:none;">⏳ جاري البحث...</span>
     <div class="table-container"><table id="tr_searchTable"></table></div>
+    <script>
+    /* إظهار/إخفاء أعمدة جدول البحث — الاختيار محفوظ في المتصفح بأسماء الأعمدة */
+    function trHiddenCols() {
+      try { return JSON.parse(localStorage.getItem("trHiddenCols")) || []; } catch (e) { return []; }
+    }
+    function trApplyColHide() {
+      var hidden = trHiddenCols(), css = "", h = "";
+      var ths = document.querySelectorAll("#tr_searchTable thead th");
+      ths.forEach(function (th, i) {
+        var name = th.textContent.trim(), off = hidden.indexOf(name) !== -1;
+        if (off) css += "#tr_searchTable tr>:nth-child(" + (i + 1) + "){display:none}";
+        h += '<label><input type="checkbox" data-i="' + i + '"' + (off ? "" : " checked") +
+             ' onchange="trColChange(this)"> ' + escHtml(name) + '</label>';
+      });
+      document.getElementById("tr_colHideCss").textContent = css;
+      document.getElementById("tr_colPanel").innerHTML = ths.length
+        ? '<button type="button" class="tr-colall" onclick="trColShowAll()">إظهار الكل</button>' + h
+        : '<span>ابحث أولاً لتظهر الأعمدة</span>';
+    }
+    function trColChange(cb) {
+      var name = document.querySelectorAll("#tr_searchTable thead th")[+cb.dataset.i].textContent.trim();
+      var hidden = trHiddenCols().filter(function (x) { return x !== name; });
+      if (!cb.checked) hidden.push(name);
+      try { localStorage.setItem("trHiddenCols", JSON.stringify(hidden)); } catch (e) {}
+      trApplyColHide();
+    }
+    function trColShowAll() {
+      try { localStorage.removeItem("trHiddenCols"); } catch (e) {}
+      trApplyColHide();
+    }
+    function trToggleColPanel() {
+      var p = document.getElementById("tr_colPanel");
+      p.style.display = p.style.display === "none" ? "flex" : "none";
+      trApplyColHide();
+    }
+    </script>
   </div>
   <!-- إجمالي الحيوانات المعالجة (نافذة منبثقة) -->
   <div id="tr_animalsReportCard" class="tr-pop" style="display:none;">
@@ -6079,6 +6491,8 @@ function trcollectFormData() {
     civil:          trgetValue("tr_civilInput"),
     treatmentPlace: trgetValue("tr_treatmentPlace"),
     notes:          trgetValue("tr_notes"),
+    diagDesc:       trgetValue("tr_diagDesc"),
+    prescription:   trgetValue("tr_prescription"),
     financialDate:  trgetValue("tr_financialDate"),
     receipt:        trgetValue("tr_receipt"),
         amount:         trgetValue("tr_amount"),
@@ -6142,6 +6556,8 @@ function trfillFormWithData(data) {
 
     trsafeSet("tr_treatmentPlace",  data.treatmentPlace);
     trsafeSet("tr_notes",           data.notes);
+    trsafeSet("tr_diagDesc",        data.diagDesc);
+    trsafeSet("tr_prescription",    data.prescription);
     setWho("tr", data.dataEntry, data.dataUpdater);
     // الحيوانات
     if (data.animals) {
@@ -6188,7 +6604,7 @@ function trclearForm() {
     if (qi) qi.value = "";
   });
 
-  ["tr_treatmentPlace", "tr_notes", "tr_receipt", "tr_amount"].forEach(id => {
+  ["tr_treatmentPlace", "tr_notes", "tr_diagDesc", "tr_prescription", "tr_receipt", "tr_amount"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
@@ -6209,7 +6625,7 @@ function trclearFormExcept(exceptId) {
   const fieldsToClear = [
      "tr_caseNumber","tr_phoneInput",
     "tr_nameInput","tr_possessionInput","tr_regionInput","tr_civilInput",
-    "tr_treatmentPlace","tr_notes",
+    "tr_treatmentPlace","tr_notes","tr_diagDesc","tr_prescription",
     "tr_receipt","tr_amount","tr_financialDate",
     "tr_animal_goat","tr_animal_sheep","tr_animal_cow","tr_animal_camel",
     "tr_animal_horse","tr_animal_cat","tr_animal_dog","tr_animal_poultry",
@@ -6363,7 +6779,7 @@ function trcheckDiagnosisRows() {
                    "tr_animal_horse","tr_animal_cat","tr_animal_dog","tr_animal_poultry"];
   var hasAnimal = animalIds.some(function (id) { return pos(val(document.getElementById(id))); });
   if (!hasAnimal) {
-    errors.push("عدد الحيوانات: أدخل عدد نوع واحد على الأقل");
+    errors.push("عدد الحيوانات: أدخل نوع الحيوان والعدد في البنود العلاجية");
     animalIds.forEach(function (id) { mark(document.getElementById(id)); });
   }
 
@@ -6406,7 +6822,9 @@ function trcheckDiagnosisRows() {
     if (!pos(qv)) { errors.push(n + "أدخل الكمية");     mark(qi); ok = false; }
     if (ok) drugCount++;
   });
-  if (!drugCount && !errors.some(function (e) { return e.indexOf("الدواء") === 0; })) {
+  /* الوصفة الخارجية: يُقبل الحفظ بدون أدوية مصروفة من العيادة */
+  var rxExt = /"type":"ext"/.test((document.getElementById("tr_prescription") || {}).value || "");
+  if (!drugCount && !rxExt && !errors.some(function (e) { return e.indexOf("الدواء") === 0; })) {
     errors.push("الأدوية: أدخل صفاً واحداً على الأقل (الدواء + الكمية)");
     if (firstDrugRow) firstDrugRow.forEach(mark);
   }
@@ -6782,6 +7200,7 @@ var res = await trcallApi("trsearchInTreatmentSheet", {
     }
     html += "</tbody>";
     tbl.innerHTML = html;
+    if (window.trApplyColHide) trApplyColHide();
   } catch (err) {
     trshowMessage("خطأ في البحث: " + err.message, true);
   } finally {
@@ -14856,7 +15275,7 @@ document.addEventListener("app:data", function (e) {
       "box-shadow:0 4px 12px rgba(0,184,217,.4);z-index:9998;background:#fff;cursor:pointer;";
     d.title = "معلومات المصمم";
     d.innerHTML =
-      '<img src="https://dlivsidtmmtvrqhtxmlu.supabase.co/storage/v1/object/public/assets/bg/Ahmed-Albadi-logo-round.png" ' +
+      '<img src="https://drive.google.com/thumbnail?id=1SCikSeDL7RJvNZ9Zo52S2P0DIA1gMHoj&sz=w104" ' +
       'style="width:100%;height:100%;object-fit:cover;display:block;" alt="">';
     d.onclick = showDesignerInfoModal;
     document.body.appendChild(d);
@@ -15137,10 +15556,18 @@ function sendTelegram(text) { sendAlert(text); }
       var dataRows     = res.data.slice(1);
       var diseaseCount = {};
  
+      /* عمود «تشخيصات إضافية» = ما زاد على ٥ تشخيصات في الحالة */
+      var extraIdx = (res.data[0] || []).indexOf("تشخيصات إضافية");
+
       dataRows.forEach(function (row) {
-        DISEASE_COL_INDEXES.forEach(function (colIdx) {
-          if (colIdx >= row.length) return;
-          var disease = (row[colIdx] || "").toString().trim().replace(/\s+/g, " ");
+        var names = DISEASE_COL_INDEXES.map(function (i) { return i < row.length ? row[i] : ""; });
+        if (extraIdx >= 0 && row[extraIdx]) {
+          names = names.concat(String(row[extraIdx]).split(" ، ").map(function (x) {
+            return x.replace(/\s*\([^()]*×[^()]*\)\s*$/, "");   /* حذف «(النوع × العدد)» */
+          }));
+        }
+        names.forEach(function (d) {
+          var disease = (d || "").toString().trim().replace(/\s+/g, " ");
           if (!disease || disease === "-" || disease === "0") return;
           if (!EPIDEMIC[dnorm(disease)]) return;   // غير وبائي — لا يُحتسب
           diseaseCount[disease] = (diseaseCount[disease] || 0) + 1;
@@ -16436,6 +16863,10 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
     });
   }
 
+  /* إن لم يكن عمودا الوصف/الوصفة موجودين في treatment_cases يُحفظ الصف بدونهما */
+  var TR_NEW_CASE_COLS = /diagnosis_desc|prescription/;
+  function stripNewCaseCols(row) { delete row.diagnosis_desc; delete row.prescription; return row; }
+
   /* حفظ الأدوية — إن لم يكن عمود diag_no موجوداً تُحفظ بدونه (كالسابق) */
   function insertDrugs(rows) {
     return sb.from("treatment_drugs").insert(rows).then(function (r) {
@@ -16456,6 +16887,8 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
       receipt_no:             int(d.receipt) || null,
       amount:                 dec(d.amount),
       notes:                  txt(d.notes),
+      diagnosis_desc:         txt(d.diagDesc)     || null,
+      prescription:           txt(d.prescription) || null,
       treated_on:             toISO(d.financialDate || d.date || d.treatmentDate) || today(),
       goats:   int((d.animals||{}).goat),   sheep:   int((d.animals||{}).sheep),
       cattle:  int((d.animals||{}).cow),    camels:  int((d.animals||{}).camel),
@@ -16476,14 +16909,19 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
         var bid = v[0], pid = v[1], diag = v[2], meds = v[3];
         var row = caseRow(d, bid, pid);
         row.created_by  = me.id;
-        row.is_complete = meds.length > 0;
+        row.is_complete = meds.length > 0 || /"type":"ext"/.test(d.prescription || "");
 
         function attempt(n) {
         return sb.rpc("next_case_no", { p_table: "treatment_cases", p_wilayat: me.wilayat_id })
           .then(function (r) {
  if (r.error || !r.data) throw new Error("تعذّر حجز رقم حالة جديد — أعد المحاولة");
             row.case_no = r.data;
-            return sb.from("treatment_cases").insert(row).select("id, case_no").single();
+            return sb.from("treatment_cases").insert(row).select("id, case_no").single()
+              .then(function (x) {
+                if (x.error && TR_NEW_CASE_COLS.test(x.error.message || ""))
+                  return sb.from("treatment_cases").insert(stripNewCaseCols(row)).select("id, case_no").single();
+                return x;
+              });
           })
           .then(function (r) {
             if (r.error && r.error.code === "23505" && /case_no/.test(r.error.message || "") && n < 5)
@@ -16535,9 +16973,13 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
             var row = caseRow(d, v[0], v[1]);
             row.updated_by  = me.id;
             row.updated_at  = new Date().toISOString();
-            row.is_complete = v[3].length > 0;
+            row.is_complete = v[3].length > 0 || /"type":"ext"/.test(d.prescription || "");
 
           return sb.from("treatment_cases").update(row).eq("id", id)
+              .then(function (u) {
+                return (u.error && TR_NEW_CASE_COLS.test(u.error.message || ""))
+                  ? sb.from("treatment_cases").update(stripNewCaseCols(row)).eq("id", id) : u;
+              })
               .then(function (u) {
                 if (u.error) throw u.error;
                 return Promise.all([
@@ -16577,7 +17019,7 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
 
   /* ٤) جلب حالة برقمها */
   var CASE_COLS =
-    "id, case_no, receipt_no, amount, notes, treated_on, is_complete, " +
+    "id, case_no, receipt_no, amount, notes, diagnosis_desc, prescription, treated_on, is_complete, " +
     "possession_no_snapshot, goats, sheep, cattle, camels, horses, cats, dogs, poultry, " +
     "breeders ( phone, name, civil_id, holding_expiry, regions(name) ), " +
     "treatment_places ( name ), " +
@@ -16601,6 +17043,8 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
       receipt:       c.receipt_no || "",
       amount:        (c.amount === null || c.amount === undefined) ? "" : c.amount,
       notes:         txt(c.notes),
+      diagDesc:      txt(c.diagnosis_desc),
+      prescription:  txt(c.prescription),
       date:          txt(c.treated_on),
       status:        c.is_complete ? "مكتملة" : "غير مكتملة",
       dataEntry:     c.creator ? txt(c.creator.full_name) : "",
@@ -16628,8 +17072,8 @@ return { disease_id: v[0], species_id: v[1], animal_count: int(ct[n]) || 1, _row
     }
     return q(CASE_COLS)
       .then(function (r) {   /* إن لم يكن عمود diag_no موجوداً تُجلب الحالة بدونه */
-        return (r.error && /diag_no/.test(r.error.message || ""))
-          ? q(CASE_COLS.replace("diag_no, ", "")) : r;
+        return (r.error && /diag_no|diagnosis_desc|prescription/.test(r.error.message || ""))
+          ? q(CASE_COLS.replace("diag_no, ", "").replace("diagnosis_desc, prescription, ", "")) : r;
       })
       .then(function (r) {
         if (r.error) throw r.error;
@@ -16773,12 +17217,13 @@ function names(table, col, filterWilayat) {
     for (var j = 1; j <= 5; j++) h.push("الدواء " + j, "الكمية " + j);
     h.push("مكان العلاج", "ماعز", "أغنام", "أبقار", "جمال", "خيول", "قطط", "كلاب", "دواجن",
            "رقم الإيصال", "الملاحظات", "المبلغ", "معدل البيانات", "الحالة",
-           "مدخل البيانات", "التاريخ", "تشخيصات إضافية", "أدوية إضافية");
+           "مدخل البيانات", "التاريخ", "تشخيصات إضافية", "أدوية إضافية",
+           "وصف التشخيص", "الوصفة العلاجية");
     return h;
   })();
 
   var SEARCH_COLS =
-    "id, case_no, receipt_no, amount, notes, treated_on, is_complete, possession_no_snapshot, " +
+    "id, case_no, receipt_no, amount, notes, diagnosis_desc, prescription, treated_on, is_complete, possession_no_snapshot, " +
     "goats, sheep, cattle, camels, horses, cats, dogs, poultry, " +
     "breeders ( phone, name, civil_id, regions(name) ), treatment_places ( name ), " +
     "treatment_diagnoses ( id, animal_count, diseases(name), species(name_ar) ), " +
@@ -16821,6 +17266,8 @@ function names(table, col, filterWilayat) {
            dr.slice(5).map(function (m) {
              return txt(m.drugs && m.drugs.name) + " × " + m.quantity;
            }).join(" ، "));
+    a.push(txt(c.diagnosis_desc),
+           window.trRxSummary ? trRxSummary(txt(c.prescription)) : txt(c.prescription));
     return a;
   }
 
@@ -16829,13 +17276,20 @@ function names(table, col, filterWilayat) {
     var from  = toISO(p.startDate), to = toISO(p.endDate);
     var limit = parseInt(p.limit, 10) || 0;
 
-    return trPageAll(function () {
-      var q = sb.from("treatment_cases").select(SEARCH_COLS)
-        .eq("wilayat_id", me.wilayat_id)
-        .order("case_no", { ascending: false }).order("id");
-      if (from) q = q.gte("treated_on", from);
-      if (to)   q = q.lte("treated_on", to);
-      return q;
+    function run(cols) {
+      return trPageAll(function () {
+        var q = sb.from("treatment_cases").select(cols)
+          .eq("wilayat_id", me.wilayat_id)
+          .order("case_no", { ascending: false }).order("id");
+        if (from) q = q.gte("treated_on", from);
+        if (to)   q = q.lte("treated_on", to);
+        return q;
+      });
+    }
+    /* إن لم يكن عمودا الوصف/الوصفة موجودين يعمل البحث بدونهما */
+    return run(SEARCH_COLS).catch(function (e) {
+      if (!/diagnosis_desc|prescription/.test((e && e.message) || "")) throw e;
+      return run(SEARCH_COLS.replace("diagnosis_desc, prescription, ", ""));
     }).then(function (list) {
       var rows = list.map(searchRow);
       if (kw) rows = rows.filter(function (r) {
