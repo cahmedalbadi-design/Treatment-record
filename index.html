@@ -856,7 +856,11 @@ if (savedToastSize) {
 window.sendAlert = function (text) {
   if (!window.SBAuth || !window._isLoggedIn) return Promise.resolve(false);
   return window.SBAuth.client()
-    .then(function (sb) { return sb.functions.invoke('notify', { body: { text: String(text || '') } }); })
+    .then(function (sb) {
+      var body = (text && typeof text === 'object') ? text : { text: String(text || '') };
+      if (window._sbProfile && window._sbProfile.wilayat_id) body.wilayat_id = window._sbProfile.wilayat_id;
+      return sb.functions.invoke('notify', { body: body });
+    })
     .then(function (r) {
       var ok = !!(r && r.data && r.data.ok);
       console.log('[Alert]', ok ? '✅ أُرسل' : '❌ فشل',
@@ -15378,7 +15382,7 @@ document.addEventListener("app:data", function (e) {
       "🕐 الوقت: " + new Date().toLocaleString("ar-SA") + "\n" +
       "📊 عدد الحالات: " + (getTimestamps().length) + " خلال 3 دقائق";
 
-       sendAlert(msg);
+       sendAlert({ kind: 'speed' });
 
     var overlay = document.createElement("div");
     overlay.id = "tr-speed-warning-modal";
@@ -15626,12 +15630,13 @@ function sendTelegram(text) { sendAlert(text); }
             DISEASE_THRESHOLD + " مرة خلال هذا الشهر،\n" +
             "يرجى مراجعة الحالات المسجلة في العيادة البيطرية.";
  
-          sendTelegram(tgText);
+ /* نص التنبيه يُبنى في الخادم */
         }
       });
  
       if (alerts.length > 0) {
         alerts.sort(function (a, b) { return b.count - a.count; });
+        sendTelegram({ kind: 'disease' });
         showDiseaseAlertModal(alerts);
       }
  
@@ -15657,7 +15662,6 @@ var _notified = false;
 
 function sendTelegram(text) {
   sendAlert(text);
-  if (window.pushCall) pushCall({ action: 'alert', title: 'تنبيه النظام', body: text }).catch(function () {});
 }
   /* ══════════════════════════════════════════════════════
      ١. الحالات العلاجية غير المكتملة
@@ -15695,7 +15699,7 @@ function sendTelegram(text) {
       lines.push("━━━━━━━━━━━━━━━━━━━━");
       lines.push("⚠️ يرجى مراجعة هذه الحالات وإكمال بياناتها. المرسل: " + clinic);
  
-      sendTelegram(lines.join("\n"));
+    sendTelegram({ kind: 'incomplete' });
  
     } catch (err) {
       console.warn("[TgNotify] خطأ في الحالات غير المكتملة:", err.message || err);
@@ -15791,7 +15795,7 @@ function sendTelegram(text) {
       lines.push("━━━━━━━━━━━━━━━━━━━━");
       lines.push("⏰ يرجى متابعة هذه العينات مع المختبر وإدخال النتائج. المرسل: " + clinic);
  
-      sendTelegram(lines.join("\n"));
+    sendTelegram({ kind: 'overdue' });
  
     } catch (err) {
       console.warn("[TgNotify] خطأ في العينات المتأخرة:", err.message || err);
@@ -15830,11 +15834,7 @@ Promise.all([
 
 document.addEventListener("app:login", function () {
   var now = new Date();
-  sendAlert('🔐 دخول جديد للنظام\n'
-    + '👤 المستخدم: ' + (window._currentUser || 'غير معروف') + '\n'
-    + '📅 التاريخ: ' + now.toLocaleDateString('ar-SA') + '\n'
-    + '🕐 الوقت: ' + now.toLocaleTimeString('ar-SA') + '\n'
-    + '🌐 المتصفح: ' + navigator.userAgent.split(' ').slice(-1)[0]);
+  sendAlert({ kind: 'login' });
 });
 </script>
 <script>
