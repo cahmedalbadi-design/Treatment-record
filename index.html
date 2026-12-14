@@ -9390,7 +9390,7 @@ async function vaccFetchVaccinationDataByPhone(phone, showWarning) {
         if(!isNaN(rd2.getTime())&&rd2.getMonth()===curMonth&&rd2.getFullYear()===curYear) rowStyle=' style="background:#fff3cd;"';
       }
       var caseNum = (caseNumberColumnIndex !== -1 && row[caseNumberColumnIndex]) ? row[caseNumberColumnIndex] : '';
-      html += '<tr' + rowStyle + ' onclick="vaccSelectVaccinationRow(this)" data-case-number="' + caseNum + '">';
+      html += '<tr' + rowStyle + ' onclick="vaccSelectVaccinationRow(this)" data-case-number="' + escHtml(caseNum) + '">';
       row.forEach(function(c, colIndex) {
         var cellValue = c || '';
         if (colIndex === dateColumnIndex && cellValue) {
@@ -10414,9 +10414,9 @@ function vr_locBtn(r) {
   var l = vr_locMap[String(r.phone || '').trim()];
   if (!l) return '';
   var weak = l.acc != null && l.acc > 100;
-  var url  = 'https://www.google.com/maps/search/?api=1&query=' + l.lat + ',' + l.lng;
+    var url  = 'https://www.google.com/maps/search/?api=1&query=' + Number(l.lat) + ',' + Number(l.lng);
   return ' <button onclick="window.open(\'' + url + '\', \'_blank\')" ' +
-    'title="' + (l.acc != null ? 'دقة الموقع ±' + l.acc + ' م' : 'موقع المربي') + '" ' +
+    'title="' + (l.acc != null ? 'دقة الموقع ±' + Number(l.acc) + ' م' : 'موقع المربي') + '" ' +
     'style="padding:2px 8px;font-size:11px;border-radius:10px;margin-right:4px;border:none;cursor:pointer;' +
     'background:' + (weak ? '#e67e22' : '#16a085') + ';color:#fff;">📍 الموقع</button>';
 }
@@ -10578,10 +10578,10 @@ async function vr_saveToBreeder(r) {
         <div>🪪 <strong>رقم الحيازة:</strong> ${escHtml(r.possession || '—')}</div>
         <div>🪪 <strong>الرقم المدني:</strong> ${escHtml(r.civil || '—')}</div>
         <div>📅 <strong>تاريخ انتهاء الحيازة:</strong> ${escHtml(r.financialDate || '—')}</div>
-        <div>🐐 <strong>ماعز:</strong> ${r.goat || '—'} &nbsp;|&nbsp;
-             🐑 <strong>أغنام:</strong> ${r.sheep || '—'} &nbsp;|&nbsp;
-             🐄 <strong>أبقار:</strong> ${r.cow || '—'} &nbsp;|&nbsp;
-             🐪 <strong>جمال:</strong> ${r.camel || '—'}</div>
+        <div>🐐 <strong>ماعز:</strong> ${escHtml(r.goat || '—')} &nbsp;|&nbsp;
+             🐑 <strong>أغنام:</strong> ${escHtml(r.sheep || '—')} &nbsp;|&nbsp;
+             🐄 <strong>أبقار:</strong> ${escHtml(r.cow || '—')} &nbsp;|&nbsp;
+             🐪 <strong>جمال:</strong> ${escHtml(r.camel || '—')}</div>
         ${r.notes ? `<div>📝 <strong>ملاحظات:</strong> ${escHtml(r.notes)}</div>` : ''}
       </div>
       <div class="modal-buttons" style="gap:12px;">
@@ -11393,7 +11393,7 @@ async function foPerformTestsSearch() {
     Object.keys(statMap).forEach(function(rs) {
       var color = rs === 'إيجابي' ? '#e65050' : rs === 'سلبي' ? '#2bb673' : rs === 'تالف' ? '#f39c12' : rs === 'الفحص غير متوفر' ? '#7f8c8d' : '#888';
       statsHtml += '<span style="background:' + color + ';color:#fff;padding:5px 16px;border-radius:20px;font-weight:bold;font-size:13px;">'
-        + rs + ': ' + statMap[rs] + '</span>';
+       + escHtml(rs) + ': ' + statMap[rs] + '</span>';
     });
     statsHtml += '</div>';
 
@@ -11622,7 +11622,7 @@ function fin_renderFinancialData(data, annualTotal) {
     var tr = document.createElement('tr');
       tr.innerHTML = '<td>' + escHtml(row.phone) + '</td>'
       + '<td>' + escHtml(row.name) + '</td>'
-      + '<td>' + (row.receipt || '') + '</td>'
+      + '<td>' + escHtml(row.receipt || '') + '</td>'
       + '<td style="font-weight:bold;color:#2bb673">' + (amt ? Number(amt).toLocaleString('ar-SA') : '0') + '</td>';
     tbody.appendChild(tr);
   }
@@ -14476,11 +14476,11 @@ function foCheckOverdueSamples() {
       }).filter(Boolean).join('، ') || '—';
       var badgeCls = row._diffDays > 14 ? '' : 'warn';
       html += '<tr>'
-        + '<td><strong>' + (row.caseNumberrt||'') + '</strong></td>'
+        + '<td><strong>' + escHtml(row.caseNumberrt||'') + '</strong></td>'
         + '<td>' + escHtml(row.name||'') + '</td>'
         + '<td>' + escHtml(row.region||'') + '</td>'
         + '<td>' + escHtml(row.sampleType||'') + '</td>'
-        + '<td>' + (row.sampleSentDate||row.samplesentdate||'') + '</td>'
+        + '<td>' + escHtml(row.sampleSentDate||row.samplesentdate||'') + '</td>'
         + '<td><span class="overdue-days-badge ' + badgeCls + '">' + row._diffDays + ' يوم</span></td>'
         + '<td style="text-align:right">' + escHtml(tests) + '</td>'
         + '</tr>';
@@ -14900,9 +14900,9 @@ function showUserBadge(name, role) {
       // بيانات المستخدم
       '<div style="background:#f5f5f5;border-radius:8px;padding:10px 13px;margin-bottom:13px;">' +
       '<div style="font-size:12px;color:#777;">المستخدم</div>' +
-      '<div style="font-size:15px;font-weight:bold;color:#004e66;">' + (state.displayName || state.username) + '</div>' +
+      '<div style="font-size:15px;font-weight:bold;color:#004e66;">' + escHtml(state.displayName || state.username)+ '</div>' +
       '<span style="font-size:11px;background:#00b8d9;color:#fff;border-radius:10px;' +
-      'padding:2px 10px;display:inline-block;margin-top:4px;">' + (state.role || "—") + '</span>' +
+      'padding:2px 10px;display:inline-block;margin-top:4px;">' + escHtml(state.role || "—") + '</span>' +
       '</div>' +
       // الصفحات
       '<div style="margin-bottom:12px;">' +
