@@ -14783,7 +14783,22 @@ function showUserBadge(name, role) {
   };
 
   var displayRole = roleLabels[rawRole] || roleLabels[role] || role || "مستخدم";
-  var bg = roleColors[rawRole] || roleColors[(role || "").toLowerCase()] || "#888";
+
+  // ── لون وأيقونة حسب نوع المستخدم (يطابق أيضاً «مدير النظام» ونحوها) ──
+  var prof = window._sbProfile || {};
+  var THEMES = [
+    { test: function () { return prof.is_admin || /admin|مدير/.test(rawRole); },
+      bg: "linear-gradient(135deg,#6a1b9a,#4a148c)", icon: "🛡️" },   // مدير النظام
+    { test: function () { return prof.is_supervisor || /super|مشرف/.test(rawRole); },
+      bg: "linear-gradient(135deg,#c98a0a,#9a6a00)", icon: "⭐" },    // مشرف
+    { test: function () { return /vet|طبيب/.test(rawRole); },
+      bg: "linear-gradient(135deg,#0aa5c2,#00798f)", icon: "🩺" },   // طبيب
+    { test: function () { return /tech|فني/.test(rawRole); },
+      bg: "linear-gradient(135deg,#e67e22,#c0611a)", icon: "🔧" }    // فني بيطري
+  ];
+  var theme = THEMES.filter(function (t) { return t.test(); })[0] ||
+              { bg: "linear-gradient(135deg,#546e7a,#37474f)", icon: "👤" }; // افتراضي
+  var bg = theme.bg;
 
   var badge = document.createElement("div");
   badge.id = "perm-user-badge";
@@ -14804,7 +14819,7 @@ function showUserBadge(name, role) {
     direction:   "rtl",
     userSelect:  "none",
   });
-  badge.textContent = "👤 " + name + "  |  " + displayRole;
+  badge.textContent = theme.icon + " " + name + "  |  " + displayRole;
   badge.title = "انقر لعرض صلاحياتك";
   badge.onclick = showPermissionsModal;
   document.body.appendChild(badge);
