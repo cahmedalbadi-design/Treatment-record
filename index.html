@@ -863,6 +863,10 @@ window.sendAlert = function (text) {
     })
     .then(function (r) {
       var ok = !!(r && r.data && r.data.ok);
+      if (ok && r.data.text && typeof annLog === 'function') {
+        var h = r.data.text.split('\n')[0];
+    /* التسجيل في الصندوق يتم من رد الخادم داخل sendAlert */
+      }
       console.log('[Alert]', ok ? '✅ أُرسل' : '❌ فشل',
         ok ? '' : ((r && r.error && r.error.message) || (r && r.data && r.data.detail) || ''));
       return ok;
