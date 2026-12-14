@@ -17479,6 +17479,7 @@ function names(table, col, filterWilayat) {
             camel:         n2s(r.camel),
             entryDate:     txt(r.entry_date),
             vaccinated:    !!r.vaccinated,
+            refused:       r.is_refused === true,
             refused2:      p2[txt(r.phone)] || "",
             summary:       txt(r.summary)
           };
