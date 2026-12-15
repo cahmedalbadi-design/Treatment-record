@@ -6782,9 +6782,9 @@ function trcheckDiagnosisRows() {
   function val(el) { return el ? el.value.trim() : ""; }
   function pos(v)  { var n = Number(v); return v !== "" && !isNaN(n) && n > 0; }
 
-  /* ١) مكان العلاج */
+  /* ١) المهمة */
   var place = document.getElementById("tr_treatmentPlace");
-  if (!val(place)) { errors.push("مكان العلاج مطلوب"); mark(place); }
+  if (!val(place)) { errors.push("المهمة مطلوبة"); mark(place); }
 
   /* ٢) الإيصال */
   var receipt = document.getElementById("tr_receipt");
@@ -15435,7 +15435,7 @@ document.addEventListener("app:data", function (e) {
     var d = e.detail;
     if (d.api !== "trcallApi" || d.action !== "trsaveData") return;
     var place = (d.payload && d.payload.data) ? String(d.payload.data.treatmentPlace || "").trim() : "";
-    if (place === "وصف علاج") return;
+    if (place === "صرف وصفة طبية") return;
     _allowSpeedRecording = true;
     try { addTimestamp(); checkSpeed(); } finally { _allowSpeedRecording = false; }
   });
@@ -17247,7 +17247,7 @@ function names(table, col, filterWilayat) {
     var h = ["رقم الحالة", "رقم الهاتف", "اسم المربي", "رقم الحيازة", "المنطقة", "الرقم المدني"];
     for (var i = 1; i <= 5; i++) h.push("المرض " + i, "نوع الحيوان " + i, "العدد " + i);
     for (var j = 1; j <= 5; j++) h.push("الدواء " + j, "الكمية " + j);
-    h.push("مكان العلاج", "ماعز", "أغنام", "أبقار", "جمال", "خيول", "قطط", "كلاب", "دواجن",
+    h.push("المهمة", "ماعز", "أغنام", "أبقار", "جمال", "خيول", "قطط", "كلاب", "دواجن",
            "رقم الإيصال", "الملاحظات", "المبلغ", "معدل البيانات", "الحالة",
            "مدخل البيانات", "التاريخ", "تشخيصات إضافية", "أدوية إضافية",
            "وصف التشخيص", "الوصفة العلاجية");
