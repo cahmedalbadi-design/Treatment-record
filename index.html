@@ -21647,27 +21647,50 @@ document.addEventListener('visibilitychange',function(){
       if (!b) { b = document.createElement("div"); b.className = "ba-ban"; box.appendChild(b); }
       if (b.textContent !== "⚠️ " + n) b.textContent = "⚠️ " + n;
     });
-    var bd = document.getElementById("bd_caseNumber");
-    if (bd && !document.getElementById("ba_btn")) {
+    var del = document.getElementById("bd_deleteBtn");
+    if (del && !document.getElementById("ba_btn")) {
       var btn = document.createElement("button");
-      btn.id = "ba_btn"; btn.type = "button"; btn.textContent = "⚠️ ملاحظة جسيمة";
-      btn.style.cssText = "margin-top:6px;background:#fff1f1;border:1px solid #d62828;color:#d62828;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit";
+      btn.id = "ba_btn"; btn.type = "button"; btn.className = "bd-b";
+      btn.textContent = "⚠️ ملاحظة جسيمة";
+      btn.style.background = "#d62828";
       btn.onclick = edit;
-      bd.parentNode.appendChild(btn);
+      del.insertAdjacentElement("afterend", btn);
     }
   }
 
-  async function edit() {
+  function edit() {
     var p = k(document.getElementById("bd_caseNumber").value);
     if (!p) return showToast("اختر المربي أولاً", "error");
-    var n = prompt("الملاحظة الجسيمة لهذا الرقم (اتركها فارغة للحذف):", M[p] || "");
-    if (n === null) return;
-    var sb = await ua_sb(), q = sb.from("breeder_alerts");
-    var r = n.trim() ? await q.upsert({ phone: p, note: n.trim() }) : await q.delete().eq("phone", p);
-    if (r.error) return showToast("تعذّر الحفظ: " + r.error.message, "error");
-    showToast("تم الحفظ", "success"); load();
+    var name = (document.getElementById("bd_nameInput") || {}).value || "";
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,30,40,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+    ov.innerHTML =
+      '<div style="background:#fff;width:100%;max-width:440px;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3);direction:rtl;font-family:inherit">' +
+        '<div style="background:#d62828;color:#fff;padding:12px 16px;font-weight:bold;font-size:16px">⚠️ ملاحظة جسيمة</div>' +
+        '<div style="padding:16px">' +
+          '<div style="font-size:13px;color:#3d6370;margin-bottom:8px"><b class="ba-nm"></b> — ' + p + '</div>' +
+          '<textarea class="ba-tx" rows="4" placeholder="اكتب الملاحظة... (اتركها فارغة لحذفها)" ' +
+            'style="width:100%;box-sizing:border-box;border:2px solid #f1c4c4;border-radius:10px;padding:10px;font-family:inherit;font-size:14px;resize:vertical"></textarea>' +
+          '<div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-start">' +
+            '<button type="button" class="ba-ok" style="background:#d62828;color:#fff;border:0;border-radius:8px;padding:8px 18px;font-family:inherit;font-weight:bold;cursor:pointer">💾 حفظ</button>' +
+            (M[p] ? '<button type="button" class="ba-del" style="background:#fff;color:#d62828;border:1px solid #d62828;border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer">🗑️ حذف الملاحظة</button>' : '') +
+            '<button type="button" class="ba-x" style="background:#eef3f5;color:#3d6370;border:0;border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer;margin-inline-start:auto">إلغاء</button>' +
+          '</div></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector(".ba-nm").textContent = name;
+    var tx = ov.querySelector(".ba-tx"); tx.value = M[p] || ""; tx.focus();
+    function close() { ov.remove(); }
+    async function save(n) {
+      var q = (await ua_sb()).from("breeder_alerts");
+      var r = n ? await q.upsert({ phone: p, note: n }) : await q.delete().eq("phone", p);
+      if (r.error) return showToast("تعذّر الحفظ: " + r.error.message, "error");
+      close(); showToast(n ? "تم حفظ الملاحظة" : "تم حذف الملاحظة", "success"); load();
+    }
+    ov.querySelector(".ba-ok").onclick = function () { save(tx.value.trim()); };
+    if (ov.querySelector(".ba-del")) ov.querySelector(".ba-del").onclick = function () { save(""); };
+    ov.querySelector(".ba-x").onclick = close;
+    ov.onclick = function (e) { if (e.target === ov) close(); };
   }
-
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 250); })
     .observe(document.body, { childList: true, subtree: true });
   setInterval(forms, 700);
