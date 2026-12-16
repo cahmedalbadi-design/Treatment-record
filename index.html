@@ -21602,6 +21602,77 @@ document.addEventListener('visibilitychange',function(){
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("app:logout", stop);
 })();
-</script>                           
+</script> 
+  <!-- ═══ ملاحظة جسيمة ⚠️ مرتبطة برقم الهاتف ═══ -->
+<style>
+.ba-tri{color:#d62828;margin-inline-start:4px;cursor:pointer;animation:baP 1.4s infinite}
+@keyframes baP{50%{opacity:.4}}
+.ba-ban{background:#fff1f1;border:2px solid #d62828;color:#8a1010;border-radius:10px;padding:6px 10px;margin-top:6px;font-weight:bold;font-size:13px}
+</style>
+<script>
+(function () {
+  var M = {}, PH = ["tr_phoneInput", "bd_caseNumber", "vacc_phoneInput"];
+  function k(v) { var d = String(v || "").replace(/\D/g, ""); return d.length >= 8 ? d.slice(-8) : ""; }
+
+  async function load() {
+    try {
+      var r = await (await ua_sb()).from("breeder_alerts").select("phone, note");
+      if (r.error) return;
+      M = {}; (r.data || []).forEach(function (x) { M[x.phone] = x.note; });
+      document.querySelectorAll(".ba-tri").forEach(function (e) { e.remove(); });
+      document.querySelectorAll("td[data-ba]").forEach(function (e) { e.removeAttribute("data-ba"); });
+      scan();
+    } catch (e) {}
+  }
+
+  /* مثلث في أي خلية جدول فيها رقم عليه ملاحظة */
+  function scan() {
+    document.querySelectorAll("td:not([data-ba])").forEach(function (td) {
+      td.setAttribute("data-ba", 1);
+      var t = td.textContent, n = /^[\s\d+'\-]+$/.test(t) && M[k(t)];
+      if (!n) return;
+      var s = document.createElement("span");
+      s.className = "ba-tri"; s.textContent = "⚠️"; s.title = n;
+      s.onclick = function (e) { e.stopPropagation(); showToast("⚠️ " + n, "error"); };
+      td.appendChild(s);
+    });
+  }
+
+  /* شريط تحت حقل الهاتف في النماذج + زر التعديل في سجل المربي */
+  function forms() {
+    PH.forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var box = el.parentNode, b = box.querySelector(":scope > .ba-ban"), n = M[k(el.value)];
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement("div"); b.className = "ba-ban"; box.appendChild(b); }
+      if (b.textContent !== "⚠️ " + n) b.textContent = "⚠️ " + n;
+    });
+    var bd = document.getElementById("bd_caseNumber");
+    if (bd && !document.getElementById("ba_btn")) {
+      var btn = document.createElement("button");
+      btn.id = "ba_btn"; btn.type = "button"; btn.textContent = "⚠️ ملاحظة جسيمة";
+      btn.style.cssText = "margin-top:6px;background:#fff1f1;border:1px solid #d62828;color:#d62828;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit";
+      btn.onclick = edit;
+      bd.parentNode.appendChild(btn);
+    }
+  }
+
+  async function edit() {
+    var p = k(document.getElementById("bd_caseNumber").value);
+    if (!p) return showToast("اختر المربي أولاً", "error");
+    var n = prompt("الملاحظة الجسيمة لهذا الرقم (اتركها فارغة للحذف):", M[p] || "");
+    if (n === null) return;
+    var sb = await ua_sb(), q = sb.from("breeder_alerts");
+    var r = n.trim() ? await q.upsert({ phone: p, note: n.trim() }) : await q.delete().eq("phone", p);
+    if (r.error) return showToast("تعذّر الحفظ: " + r.error.message, "error");
+    showToast("تم الحفظ", "success"); load();
+  }
+
+  var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 250); })
+    .observe(document.body, { childList: true, subtree: true });
+  setInterval(forms, 700);
+  setTimeout(load, 3000); setInterval(load, 5 * 60 * 1000);
+})();
+</script>
 </body>
 </html>
