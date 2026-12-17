@@ -8061,6 +8061,7 @@ function bd_showMessage(msg, isError, type) { notify(msg, isError, type); }
 function bd_showConfirm(msg, onConfirm) { ask(msg).then(function (ok) { if (ok) onConfirm(); }); }
 
 function bd_safeSet(id,v){var el=document.getElementById(id);if(el)el.value=v||"";}
+function bd_getValue(id){var el=document.getElementById(id);return el?el.value.trim():"";}
 function bd_showCards(show){
   var l=document.getElementById("bd_layout");
   if(l) l.classList.toggle("bd-collapsed", !show);
@@ -8111,7 +8112,7 @@ var bdCountBadge = document.getElementById("bd_fetchAllCount");
     GeoLoc.clear('bd');
   setWho('bd');
   bd_showCards(false);
-  bd_isClearing = false;  // ← أضف هذا السطرأضف هذا السطر
+  bd_isClearing = false;
 }
 
   function bd_setLastEdited() {
