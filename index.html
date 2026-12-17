@@ -7934,19 +7934,28 @@ async function trSelectIncompleteCase(caseNumber) {
     grid-template-areas:"info" "hold" "animals" "actions" "search"}
   #breeder .bd-b{flex:1}
 }
+/* ═══ إخفاء البطاقات حتى البحث أو الإضافة ═══ */
+#breeder .bd-collapsed .bd-c-info,
+#breeder .bd-collapsed .bd-c-hold,
+#breeder .bd-collapsed .bd-c-animals,
+#breeder .bd-collapsed .bd-c-actions{display:none !important}
+#breeder .bd-collapsed .right-panel{grid-template-areas:"search search search" !important}
+@media (min-width:701px){ #breeder.page:has(.bd-collapsed){padding-right:0} }
+#breeder .bd-addnew{background:#fff;color:#1e5631;font-weight:bold;border-radius:8px;padding:8px 16px;white-space:nowrap}
 </style>
 
 <div class="top-bar bd-top">
   <div class="top-group"><label for="bd_phoneInput">📞 اختر الرقم</label>
     <input list="bd_phoneList" id="bd_phoneInput" placeholder="اختر أو اكتب رقم الهاتف"><datalist id="bd_phoneList"></datalist>
   </div>
+  <button type="button" class="bd-addnew" id="bd_addNewBtn" onclick="bd_addNew()">➕ إضافة مربي جديد</button>
   <span id="bd_sharedNote" style="display:none;background:#fff3cd;color:#7f4f00;border:1px solid #ffc107;border-radius:20px;padding:5px 14px;font-weight:bold;font-size:13px;"></span>
   <div class="top-group"><label for="bd_lastEditedPhone">آخر رقم تم التعديل عليه</label>
     <input type="text" id="bd_lastEditedPhone" readonly placeholder="—">
   </div>
 </div>
 
-<div class="main-container bd-layout">
+<div class="main-container bd-layout bd-collapsed" id="bd_layout">
   <div class="right-panel">
 
     <!-- ١) بيانات المربي -->
@@ -8052,7 +8061,15 @@ function bd_showMessage(msg, isError, type) { notify(msg, isError, type); }
 function bd_showConfirm(msg, onConfirm) { ask(msg).then(function (ok) { if (ok) onConfirm(); }); }
 
 function bd_safeSet(id,v){var el=document.getElementById(id);if(el)el.value=v||"";}
-function bd_getValue(id){var el=document.getElementById(id);return el?el.value.trim():"";}
+function bd_showCards(show){
+  var l=document.getElementById("bd_layout");
+  if(l) l.classList.toggle("bd-collapsed", !show);
+}
+function bd_addNew(){
+  bd_clearForm();
+  bd_showCards(true);
+  var f=document.getElementById("bd_caseNumber"); if(f) f.focus();
+}
 
 function bd_fillFormWithData(data) {
   bd_safeSet("bd_caseNumber",data.phone); bd_safeSet("bd_private",data.phone);
@@ -8069,6 +8086,7 @@ function bd_fillFormWithData(data) {
     bd_safeSet("bd_animal_horse",data.animals.horse); bd_safeSet("bd_animal_cat",data.animals.cat);
     bd_safeSet("bd_animal_dog",data.animals.dog); bd_safeSet("bd_animal_poultry",data.animals.poultry);
   }
+  bd_showCards(true);
   bd_showMessage("تم تحميل بيانات المربي بنجاح", false);
 }
 
@@ -8092,7 +8110,8 @@ var bdCountBadge = document.getElementById("bd_fetchAllCount");
   document.getElementById("bd_searchResultsHeader").innerHTML="";
     GeoLoc.clear('bd');
   setWho('bd');
-  bd_isClearing = false;  // ← أضف هذا السطر
+  bd_showCards(false);
+  bd_isClearing = false;  // ← أضف هذا السطرأضف هذا السطر
 }
 
   function bd_setLastEdited() {
