@@ -21716,5 +21716,74 @@ document.addEventListener('visibilitychange',function(){
   setTimeout(load, 3000); setInterval(load, 5 * 60 * 1000);
 })();
 </script>
+  <!-- ═══ تثبيت التطبيق كبرنامج 📲 — يُلصق قبل </body> مباشرة ═══ -->
+<style>
+#instBox{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:100002;width:min(440px,calc(100vw - 24px));
+  background:#fff;border-top:4px solid #00b8d9;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:14px 16px;
+  direction:rtl;font-family:inherit;transition:transform .35s ease;box-sizing:border-box}
+#instBox.show{transform:translate(-50%,0)}
+#instBox .ib-top{display:flex;align-items:center;gap:12px}
+#instBox img{width:48px;height:48px;border-radius:12px;flex:none}
+#instBox b{display:block;color:#004e66;font-size:15px}
+#instBox small{color:#666;font-size:12.5px;line-height:1.7}
+#instBox .ib-btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-start}
+#instBox button{border:none;border-radius:8px;padding:8px 18px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:14px}
+#instBox .ib-ok{background:#00b8d9;color:#fff}
+#instBox .ib-no{background:#eceff1;color:#555}
+@media print{#instBox{display:none!important}}
+</style>
+<script>
+(function () {
+  "use strict";
+  var KEY = "instLater", DAYS = 7, evt = null, box = null;
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  /* تسجيل sw.js عند الفتح (نفس ملف الإشعارات) */
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("[Install] sw:", e.message); });
+
+  function later() { try { return Date.now() < Number(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+  function hide(remember) {
+    if (remember) { try { localStorage.setItem(KEY, Date.now() + DAYS * 864e5); } catch (e) {} }
+    if (box) { box.classList.remove("show"); var b = box; box = null; setTimeout(function () { b.remove(); }, 400); }
+  }
+  function show(ios) {
+    if (box || standalone || later()) return;
+    box = document.createElement("div"); box.id = "instBox";
+    box.innerHTML =
+      '<div class="ib-top"><img src="apple-touch-icon.png" alt=""><div><b>📲 ثبّت سجل العلاج على جهازك</b>' +
+      '<small>' + (ios
+        ? 'اضغط زر المشاركة <b style="display:inline">⎋</b> في Safari، ثم «إضافة إلى الشاشة الرئيسية».'
+        : 'يفتح كبرنامج مستقل من سطح المكتب أو الشاشة الرئيسية، بدون شريط المتصفح.') + '</small></div></div>' +
+      '<div class="ib-btns">' + (ios ? '' : '<button class="ib-ok">⬇️ تثبيت</button>') +
+      '<button class="ib-no">' + (ios ? 'حسناً' : 'لاحقاً') + '</button></div>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (box) box.classList.add("show"); }); });
+    var ok = box.querySelector(".ib-ok");
+    if (ok) ok.onclick = async function () {
+      var e = evt; evt = null; hide(false);
+      if (!e) return;
+      e.prompt();
+      try { var r = await e.userChoice; if (r.outcome !== "accepted") hide(true); } catch (x) {}
+    };
+    box.querySelector(".ib-no").onclick = function () { hide(true); };
+  }
+
+  /* Chrome وEdge (كمبيوتر وأندرويد) */
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); evt = e;
+    setTimeout(function () { show(false); }, 1500);
+  });
+  window.addEventListener("appinstalled", function () {
+    evt = null; hide(false);
+    if (window.showToast) showToast("✅ تم تثبيت سجل العلاج على جهازك", "success");
+  });
+  /* آيفون وآيباد: لا توجد نافذة تثبيت — إرشاد فقط في Safari */
+  if (isIOS && !standalone && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)) setTimeout(function () { show(true); }, 2500);
+
+  /* لإظهار النافذة يدوياً من زر: onclick="appInstall()" */
+  window.appInstall = function () { try { localStorage.removeItem(KEY); } catch (e) {} if (evt || isIOS) show(!evt); else if (window.showToast) showToast(standalone ? "✅ التطبيق مثبّت ومفتوح كبرنامج" : "⚠️ التثبيت غير متاح الآن — افتح الموقع في Chrome أو Edge", "warning"); };
+})();
+</script>
 </body>
 </html>
