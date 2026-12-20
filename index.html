@@ -17869,15 +17869,30 @@ function names(table, col, filterWilayat) {
   }
 
   function searchRecords(p) {
-    var f = p.filters || {};
-    return pageAll(function () {
-          var q = sb.from("vaccination_records").select(REC_COLS)
-                .eq("wilayat_id", me.wilayat_id)
-                .order("vaccinated_on", { ascending: false }).order("id");
-      if (txt(f.caseNumber)) q = q.eq("case_no", int(f.caseNumber));
-      if (toISO(f.dateFrom)) q = q.gte("vaccinated_on", toISO(f.dateFrom));
-      if (toISO(f.dateTo))   q = q.lte("vaccinated_on", toISO(f.dateTo));
-      return q;
+    var f = p.filters || {}, ids = null;
+    var hasTxt = txt(f.phone) || txt(f.name) || txt(f.possession) || txt(f.region) || txt(f.civil);
+    /* البحث النصّي يتم في القاعدة أولاً — عند تعذّره أو كثرة النتائج تُستخدم الطريقة القديمة */
+    var pre = !hasTxt ? Promise.resolve() :
+      sb.rpc("vacc_search_ids", {
+        p_wilayat: me.wilayat_id, p_phone: txt(f.phone), p_name: txt(f.name),
+        p_possession: txt(f.possession), p_region: txt(f.region), p_civil: txt(f.civil),
+        p_from: toISO(f.dateFrom), p_to: toISO(f.dateTo)
+      }).then(function (r) {
+        if (r.error || !Array.isArray(r.data) || r.data.length > 600) return;
+        ids = r.data.map(function (x) { return (x && typeof x === "object") ? x[Object.keys(x)[0]] : x; });
+      }, function () {});
+    return pre.then(function () {
+      if (ids && !ids.length) return [];
+      return pageAll(function () {
+        var q = sb.from("vaccination_records").select(REC_COLS)
+                  .eq("wilayat_id", me.wilayat_id)
+                  .order("vaccinated_on", { ascending: false }).order("id");
+        if (ids) q = q.in("id", ids);
+        if (txt(f.caseNumber)) q = q.eq("case_no", int(f.caseNumber));
+        if (toISO(f.dateFrom)) q = q.gte("vaccinated_on", toISO(f.dateFrom));
+        if (toISO(f.dateTo))   q = q.lte("vaccinated_on", toISO(f.dateTo));
+        return q;
+      });
     }).then(function (data) {
       var rows = data.map(toArray);
       /* المرشّحات النصّية تُطبَّق محلياً لأنها على جدول مرتبط */
