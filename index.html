@@ -17682,10 +17682,15 @@ function names(table, col, filterWilayat) {
             vaccinated_on: toISO(d.financialDate) || today(),
             updated_by:    me.id,
             updated_at:    new Date().toISOString()
-          }).eq("id", id);
+          }).eq("id", id).select("id");
         })
-        .then(function () { return sb.from("vaccination_doses").delete().eq("record_id", id); })
-        .then(function () {
+        .then(function (u) {
+          if (u.error) throw u.error;
+          if (!u.data || !u.data.length) throw new Error("لم يُحفظ التعديل — لا تملك صلاحية تعديل هذا السجل");
+          return sb.from("vaccination_doses").delete().eq("record_id", id);
+        })
+        .then(function (x) {
+          if (x.error) throw x.error;
           doses.forEach(function (x) { x.record_id = id; });
           return sb.from("vaccination_doses").insert(doses);
         })
