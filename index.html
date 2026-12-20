@@ -17347,18 +17347,28 @@ function names(table, col, filterWilayat) {
     var from  = toISO(p.startDate), to = toISO(p.endDate);
     var limit = parseInt(p.limit, 10) || 0;
 
+    var ids = null;   /* أرقام الحالات المطابقة من القاعدة — null = بلا فلترة مسبقة */
     function run(cols) {
+      if (ids && !ids.length) return Promise.resolve([]);
       return trPageAll(function () {
         var q = sb.from("treatment_cases").select(cols)
           .eq("wilayat_id", me.wilayat_id)
           .order("case_no", { ascending: false }).order("id");
+        if (ids)  q = q.in("id", ids);
         if (from) q = q.gte("treated_on", from);
         if (to)   q = q.lte("treated_on", to);
         return q;
       });
     }
+    /* البحث بالكلمة يتم في القاعدة أولاً — عند تعذّره أو كثرة النتائج تُستخدم الطريقة القديمة */
+    var pre = !kw ? Promise.resolve() :
+      sb.rpc("tr_search_ids", { p_wilayat: me.wilayat_id, p_kw: kw, p_from: from, p_to: to })
+        .then(function (r) {
+          if (r.error || !Array.isArray(r.data) || r.data.length > 600) return;
+          ids = r.data.map(function (x) { return (x && typeof x === "object") ? x[Object.keys(x)[0]] : x; });
+        }, function () {});
     /* إن لم يكن عمودا الوصف/الوصفة موجودين يعمل البحث بدونهما */
-    return run(SEARCH_COLS).catch(function (e) {
+    return pre.then(function () { return run(SEARCH_COLS); }).catch(function (e) {
       if (!/diagnosis_desc|prescription/.test((e && e.message) || "")) throw e;
       return run(SEARCH_COLS.replace("diagnosis_desc, prescription, ", ""));
     }).then(function (list) {
