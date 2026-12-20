@@ -1370,6 +1370,8 @@ function showPage(pageId) {
     if (typeof vr_loadData === 'function') vr_loadData();
   }
   if (pageId === 'userAdmin' && typeof ua_init === 'function') ua_init();
+    var lazyFn = window._lazyPages && window._lazyPages[pageId];
+  if (lazyFn) { delete window._lazyPages[pageId]; lazyFn(); }
   if (pageId === 'allClinics' && !window._acLoaded && typeof ac_load === 'function') {
     window._acLoaded = true; setTimeout(ac_load, 100);
   }
@@ -1728,13 +1730,13 @@ async function bootLoadAll() {
         if (ft) ft.value = today;
         window.fin_isFirstLoad = false;
 
-        await Promise.allSettled([
-          (typeof ani_loadData          === 'function') ? ani_loadData()          : Promise.resolve(),
-          (typeof dim_loadData          === 'function') ? dim_loadData()          : Promise.resolve(),
-          (typeof rpt_loadReport        === 'function') ? rpt_loadReport()        : Promise.resolve(),
-          (typeof fin_loadFinancialData === 'function') ? fin_loadFinancialData() : Promise.resolve()
-        ]);
-
+           window._lazyPages = {
+          animalDistribution:  function () { return ani_loadData(); },
+          reports:             function () { return dim_loadData(); },
+          comprehensiveReport: function () { return rpt_loadReport(); },
+          financialInventory:  function () { return fin_loadFinancialData(); },
+          diseaseTracking:     function () { return dtr_loadData(); }
+        };
         try {
           if (typeof camp_load === 'function') await camp_load(true);
         } catch (e) {}
@@ -1745,7 +1747,6 @@ async function bootLoadAll() {
           var dt = document.getElementById('dtr_dateTo');
           if (df) df.value = '';
           if (dt) dt.value = '';
-          if (typeof dtr_loadData === 'function') await dtr_loadData();
         }
         bootBindOnce();
       },
@@ -11477,7 +11478,7 @@ function foPrintTests() {
   var tbl = document.getElementById('testsTable');
   if (!tbl) { foshowMessage('لا توجد بيانات للطباعة', true); return; }
   var w = window.open('', '_blank', 'width=900,height=700');
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نتائج الفحوصات</title><style>body{font-family:Tahoma,Arial;direction:rtl;padding:20px}h2{text-align:center;color:#e67e22}p.info{text-align:center;color:#555;margin-bottom:15px}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#e67e22;color:#fff;padding:7px;border:1px solid #ccc;text-align:center}td{padding:6px;border:1px solid #ccc;text-align:center}tr:nth-child(even) td{background:#fef9f0}@media print{@page{size:A4 landscape;margin:10mm}}</style></head><body><h2>📊 نتائج الفحوصات</h2><p class="info">نوع الفحص: <strong>' + testType + '</strong> &nbsp;|&nbsp; ' + count + '</p>' + tbl.outerHTML + '</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نتائج الفحوصات</title><style>body{font-family:Tahoma,Arial;direction:rtl;padding:20px}h2{text-align:center;color:#e67e22}p.info{text-align:center;color:#555;margin-bottom:15px}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#e67e22;color:#fff;padding:7px;border:1px solid #ccc;text-align:center}td{padding:6px;border:1px solid #ccc;text-align:center}tr:nth-child(even) td{background:#fef9f0}@media print{@page{size:A4 landscape;margin:10mm}}</style></head><body><h2>📊 نتائج الفحوصات</h2><p class="info">نوع الفحص: <strong>' + escHtml(testType) + '</strong> &nbsp;|&nbsp; ' + count + '</p>' + tbl.outerHTML + '</body></html>');
   w.document.close();
   setTimeout(function() { w.print(); }, 300);
 }
@@ -12170,7 +12171,7 @@ function dtr_printAll() {
     '@media print{@page{size:A4 portrait;margin:10mm}button{display:none!important}}' +
     '</style></head><body>' +
     '<h2>📊 تقرير تتبع المرض</h2>' +
-    '<div class="info">' + diseaseText + ' &nbsp;|&nbsp; ' + periodText + '</div>' +
+    '<div class="info">' + escHtml(diseaseText) + ' &nbsp;|&nbsp; ' + periodText + '</div>' +
     (chartImg ? '<div class="chart-wrap"><img src="' + chartImg + '" alt="المخطط"></div>' : '') +
     tableHTML +
     '<br><button onclick="window.print()" style="padding:8px 20px;background:#00b8d9;color:#fff;border:none;border-radius:5px;cursor:pointer;font-family:Tahoma;font-size:13px;">🖨️ طباعة</button>' +
@@ -16336,12 +16337,30 @@ window.SBU = (function (g) {
     }).catch(function (e) { ready = null; throw e; });
     return ready;
   }
-
+  var ph = null;
+  function phones() {
+    var w = me.wilayat_id;
+    if (!(ph && ph.w === w && Date.now() - ph.t < 60000)) {
+      var c = { w: w, t: Date.now() };
+      c.p = pageAll(function () {
+        return sb.from("breeders").select("phone").order("phone").order("id")
+          .or("wilayat_id.eq." + w + ",shared_with.cs.{" + w + "}");
+      });
+      c.p.catch(function () { if (ph === c) ph = null; });
+      ph = c;
+    }
+    return ph.p.then(function (r) {
+      return { success: true, data: r.map(function (x) { return x.phone; }) };
+    });
+  }
+  document.addEventListener("app:data", function (e) {
+    if (e.detail.api === "bd_callApi" && /save|update|delete/i.test(e.detail.action)) ph = null;
+  });
   function logger(tag) { return function (m) { console.log("[" + tag + "] " + m); }; }
 
   return { txt: txt, strip: strip, int: int, num: num, dec: dec, nz: nz, sum: sum,
            today: today, iso: iso, toISO: toISO, dmy: dmy,
-           pageAll: pageAll, init: init, logger: logger };
+           pageAll: pageAll, init: init, logger: logger, phones: phones };
 })(window);
 </script>
   <script>
@@ -17405,7 +17424,7 @@ function names(table, col, filterWilayat) {
     getincompletecount:  function ()  { return incompleteCount(); },
     getdiseases:         function ()  { return names("diseases", "name"); },
     getdrugs:            function ()  { return names("drugs", "name"); },
-    getphonenumbers:     function ()  { return names("breeders", "phone", true); },
+    getphonenumbers:     function ()  { return SBU.phones(); },
     getdataentryoptions: function ()  { return names("profiles", "full_name", true); },
     getincompletecases:     function ()  { return incompleteCases(); },
     searchintreatmentsheet: function (p) { return searchCases(p); },
@@ -17967,7 +17986,7 @@ function names(table, col, filterWilayat) {
     searchVaccinationRecords:    function (p) { return searchRecords(p); },
     getAllTotalVaccinatedAnimals:function (p) { return allTotals(p); },
     getMaxAnimalsPerBreeder:     function (p) { return maxAnimals(p); },
-    getPhoneNumbers:             function ()  { return names("breeders", "phone", true); },
+    getPhoneNumbers:             function ()  { return SBU.phones(); },
   };
 
   function patch() {
@@ -18973,8 +18992,8 @@ function childRows(sampleId, d, tm, sm, keep) {
   }
 
   var FO = {
-    fogetPhoneNumbers:      function ()  { return list("breeders", "phone", true); },
-        fogetTestOptions:       function ()  { return list("lab_tests", "name", false, false); },
+    fogetPhoneNumbers:      function ()  { return SBU.phones(); },
+    fogetTestOptions:       function ()  { return list("lab_tests", "name", false, false); },
     fogetSampleTypeOptions: function ()  { return list("sample_types", "name", false, false); },
     fogetUniquePhoneCount:  function ()  { return uniqueCount(); },
     fogetBreederData:       function (p) { return breederData(p); },
@@ -21718,7 +21737,8 @@ document.addEventListener('visibilitychange',function(){
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 250); })
     .observe(document.body, { childList: true, subtree: true });
   setInterval(forms, 700);
-  setTimeout(load, 3000); setInterval(load, 5 * 60 * 1000);
+ function tick() { if (window._isLoggedIn) load(); }
+  document.addEventListener("app:ready", tick); setInterval(tick, 5 * 60 * 1000);
 })();
 </script>
   <!-- ═══ تثبيت التطبيق كبرنامج 📲 — يُلصق قبل </body> مباشرة ═══ -->
